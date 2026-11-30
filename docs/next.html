@@ -30,6 +30,8 @@
 
   .n { text-align:right; white-space:nowrap; } .m { color:var(--mute); }
   .up { color:var(--up); } .down { color:var(--down); }
+  .bought { display:block; margin-top:2px; max-width:7.2em; font-size:11.5px; line-height:1.25; font-weight:600; white-space:normal; }
+  .bought.m { font-weight:500; }
   button.show { margin-left:4px; border:1px solid var(--edge); border-radius:999px; padding:3px 10px; font-size:12px;
                 color:var(--text); background:rgba(75,83,32,0.1); cursor:pointer; }
 </style>
@@ -241,7 +243,29 @@ async function loadReal() {
     at: t.auto, net: t.net != null ? t.net : t.pnl != null ? t.pnl - (t.charges_est || 0) : null, done: t.status === 'closed', why: t.why,
     made: t.made, out_at: t.out_at, li: t.lean_info }));
   const h = ((m && m.history) || []).filter(x => x.orders);
-  return { picks, total: h.length ? { since: h[0].d, net: h.reduce((a, x) => a + x.net, 0) } : null };
+  return { picks, skipped: st.auto_skipped || [], total: h.length ? { since: h[0].d, net: h.reduce((a, x) => a + x.net, 0) } : null };
+}
+
+// Bought or not, under each ★ in the leans table (30 Nov 2026, asked by the owner): from the same order server.
+// "Bought" with the result after charges; "Skipped" with the short reason the server gave (auto_skipped).
+function skipWhy(x) {
+  const w = String(x.why || '');
+  return x.kind === 'small' ? 'under the minimum'
+    : x.kind === 'late' ? 'came too late'
+    : /Kite rejected/.test(w) ? 'Kite rejected it'
+    : /money left/.test(w) ? 'not enough app money'
+    : /today's limit/.test(w) ? "day's loss limit"
+    : /open picks/.test(w) ? 'too many open picks'
+    : /picks are taken from/.test(w) ? 'outside buying hours' : 'refused';
+}
+function starStatus(x) {
+  if (!real || !x.confident) return '';
+  const p = real.picks.find(q => (q.at || '').includes(`${x.at} ${x.lean}`));
+  const nb = t => `<span class="bought m">Not bought:<br>${t}</span>`;
+  if (p) return `<span class="bought ${p.net == null ? 'm' : ud(p.net)}">Bought${p.net == null ? '' : `<br><span style="white-space:nowrap">${rs(p.net)}${p.done ? '' : ' so far'}</span>`}</span>`;
+  const k = real.skipped.filter(q => q.at === x.at).pop();
+  if (k) return nb(skipWhy(k));
+  return x.at > '14:55' ? nb('after 15:00') : '';
 }
 function picksSec() {
   if (!real) return '';
@@ -290,7 +314,7 @@ function leansTable(s, d, realRs) {
   return `<table class="k-tbl"><tr><th>Candle</th><th>Lean</th><th class="n">Actual</th><th class="n">1 lot, 10 min</th></tr>`
     + s.slice().reverse().map(x => {
       const v = realRs[x.at + x.lean] ?? x.rs;
-      return `<tr><td class="k-t1">${x.at}${x.confident ? ' ' + starIco : ''}</td>
+      return `<tr><td class="k-t1">${x.at}${x.confident ? ' ' + starIco : ''}${starStatus(x)}</td>
         <td class="${ud(x.lean === 'up' ? 1 : -1)}">${ico(x.lean)} ${sign(x.pts)}${x.size != null ? ` <span class="m">±${x.size}</span>` : ''}</td>`
         + (x.pending ? `<td class="n"><span class="k-pill m">${ico('clock')}${d.status === 'open' ? 'pending' : 'not scored'}</span></td><td></td>`
           : x.paused ? '<td class="n"><span class="k-pill m">feed paused</span></td><td></td>'
@@ -322,7 +346,7 @@ function aboutHTML(d) {
   return `<div class="k-note" style="margin-top:0">
     <p style="margin:0 0 6px"><b>Expected size</b>: tested 2017-2026, 10% closer than the usual size at that time of day, in every year. The direction is not tested to pay.</p>
     <p style="margin:0 0 6px"><b>Arrows on the chart</b>: the lean for that candle (green right, red wrong, grey pending; ★ a top-20% call).</p>
-    <p style="margin:0 0 6px"><b>Buy and Sold on the chart</b>: your real ★ picks from the order server (a blue "Buy" dot when bought, a square with the result after charges when sold).</p>
+    <p style="margin:0 0 6px"><b>Buy and Sold on the chart</b>: your real ★ picks from the order server (a blue "Buy" dot when bought, a square with the result after charges when sold). In the leans table each ★ says <b>Bought</b> with its result, or <b>Not bought</b> with the reason (under the 25-point minimum, not enough app money, Kite rejected it, the day's loss limit, after 15:00).</p>
     <p style="margin:0 0 6px"><b>₹ per lot</b>: with • on Kite's real option prices (bought at the at-the-money option's price when the lean was made, sold 10 minutes later), added after the close; without •, assuming the option moves half as much as NIFTY. A round trip costs about ₹120.</p>
     ${d.paused_from ? `<p style="margin:0 0 6px">Yahoo's price feed paused from ${d.paused_from}; those candles are left out and their leans are not scored.</p>` : ''}
     ${d.trained_until ? `<p style="margin:0">Model trained on candles to ${d.trained_until}.</p>` : ''}</div>`;
