@@ -331,3 +331,8 @@ From 5 Nov (this part of the session):
   owner asked why there were stars but Rs0: the Money box says they were under the minimum. Check on the real candles
   (4-27 Nov, every published * lean up to 14:55, otm2, 10% stop, 30 min): 25+ points 52 picks +Rs2,220 (+43 a pick),
   under 25 56 picks +Rs2,031 (+36 a pick): no real difference live; nine years (study starsize) favour 25+. Kept.
+- 30 Nov 2026: NIFTY 25,786 open, 25,730 low, 25,987 high, 25,972 close (+1.4% on 27 Nov's 25,607). One real pick:
+  the 09:35 * lean (down, 25.3 points) bought the 25750 PUT (two strikes out) at 71.35, sold at 99.60 after 30
+  minutes: +Rs1,836 before charges. The premium was low because the day is the eve of the 1 Dec expiry (the server
+  buys the next expiry after today). The other * leans (12:55-14:55) were under 25 points and skipped; on the real
+  candles at two strikes out they would have made about +Rs649 (27 Nov the skip saved about Rs881). No rejections.
