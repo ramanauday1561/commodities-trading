@@ -325,3 +325,14 @@ From 5 Nov (this part of the session):
   path (orders stay with the order server), unaudited Python. Its one untested idea for us, the opening-range
   breakout, became **study orb**: loses over 12 years (-Rs158 to -218 a trade, up in 0-2 of 12 years) though it made
   money on November 2026's 13 real days. Nothing changes.
+- 27 Nov 2026: NIFTY 25,839 open, 25,909 high, 25,607 close (-1.1%). Five * leans, none of 25+ points before 15:00
+  (09:45 21.4, 10:35 19.4, 10:55 20.6, 11:15 18.8; 15:05 26.7 is after the last entry): no pick, as AUTO_MIN_SIZE
+  25 intends. Bought on their own at two strikes out they would have lost about Rs881 (on Kite's real candles). The
+  owner asked why there were stars but Rs0: the Money box says they were under the minimum. Check on the real candles
+  (4-27 Nov, every published * lean up to 14:55, otm2, 10% stop, 30 min): 25+ points 52 picks +Rs2,220 (+43 a pick),
+  under 25 56 picks +Rs2,031 (+36 a pick): no real difference live; nine years (study starsize) favour 25+. Kept.
+- 30 Nov 2026: NIFTY 25,786 open, 25,730 low, 25,987 high, 25,972 close (+1.4% on 27 Nov's 25,607). One real pick:
+  the 09:35 * lean (down, 25.3 points) bought the 25750 PUT (two strikes out) at 71.35, sold at 99.60 after 30
+  minutes: +Rs1,836 before charges. The premium was low because the day is the eve of the 1 Dec expiry (the server
+  buys the next expiry after today). The other * leans (12:55-14:55) were under 25 points and skipped; on the real
+  candles at two strikes out they would have made about +Rs649 (27 Nov the skip saved about Rs881). No rejections.
