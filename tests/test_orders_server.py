@@ -470,6 +470,27 @@ class AutoStar(unittest.TestCase):
         self.assertEqual([(x["at"], x["lean"], x["kind"]) for x in sk], [("10:05", "down", "refused")])
         self.assertEqual(sk[0]["why"], "Kite rejected the order: Insufficient funds. Margin required: 33360.14.")
 
+    def test_trend_skip_is_off_unless_set(self):
+        """AUTO_TREND_SKIP (1 Dec 2026): a * lean against a clearly trending day is skipped only when the owner sets it."""
+        up_day = {**self.doc, "leans": [{**l, "er": 0.6, "since_open": 0.8, "k": 5} for l in self.doc["leans"]]}
+        osv.Auto(self.e, fetch=lambda: up_day, clock=self.c.clock).tick()             # off: the 10:05 DOWN lean is bought
+        self.assertEqual(len(self.e.state["trades"]), 1)
+        self.e.state["trades"], self.e.state["auto_done"] = [], []
+        self.e.auto_trend_skip = True
+        osv.Auto(self.e, fetch=lambda: up_day, clock=self.c.clock).tick()             # on: down on an up-trending day
+        self.assertEqual(self.e.state["trades"], [])
+        sk = self.e.view()["auto_skipped"]
+        self.assertEqual([(x["at"], x["kind"]) for x in sk], [("10:05", "trend")])
+        self.assertIn("+0.8% since the open", sk[0]["why"])
+
+    def test_against_trend_rule(self):
+        f = osv.against_trend
+        self.assertTrue(f({"lean": "down", "er": 0.4, "since_open": 0.5, "k": 2}))
+        self.assertFalse(f({"lean": "up", "er": 0.9, "since_open": 0.5, "k": 5}))      # with the trend
+        self.assertFalse(f({"lean": "down", "er": 0.39, "since_open": 0.5, "k": 5}))   # not trending enough
+        self.assertFalse(f({"lean": "down", "er": 0.9, "since_open": 0.5, "k": 1}))    # under 30 minutes in
+        self.assertFalse(f({"lean": "down"}))                                          # no trend fields: never skipped
+
     def test_auto_strike_buys_one_strike_out_of_the_money(self):
         self.e.auto_strike = 1                                                 # AUTO_STRIKE=otm1: a PUT 50 points lower
         self.k.prices["NIFTY26N0924450PE"] = (60.0, 59.5, 60.5)
