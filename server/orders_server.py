@@ -170,6 +170,7 @@ class Engine:
         self.auto_mode = ""                     # "on": real orders, "practice": no orders, "": off (AUTO_STAR)
         self.auto_strike = 0                    # strikes out of the money for automatic picks (AUTO_STRIKE, 17 Nov 2026)
         self.auto_min_size = 0.0                # only * leans whose expected move is this many points or more (AUTO_MIN_SIZE)
+        self.auto_trend_skip = False            # skip * leans against a trending day (AUTO_TREND_SKIP, 1 Dec 2026)
         self.state = {"day": None, "locked": None, "trades": []}
         try:
             self.state.update(json.load(open(state_path)))
@@ -702,6 +703,19 @@ def late_leans(doc, now, done, since):
     return out
 
 
+TREND_ER, TREND_K = 0.4, 2                      # study startrend's rule (star_trend_study.against)
+
+
+def against_trend(lean):
+    """True when a * lean bets against a clearly trending day (needs the lean's er, since_open and k)."""
+    try:
+        er, so, k = float(lean["er"]), float(lean["since_open"]), int(lean["k"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    side = 1 if lean.get("lean") == "up" else -1
+    return k >= TREND_K and er >= TREND_ER and so != 0 and (1 if so > 0 else -1) != side
+
+
 class Auto:
     """AUTO_STAR=1 (11 Nov 2026, asked by the owner: "make it place orders automatically"): each new * lean becomes a
     pick by itself. The at-the-money option of the next expiry after today on the lean's side (CALL up, PUT down),
@@ -783,6 +797,20 @@ class Auto:
                     print(f"auto: star {l['at']} {l['lean']} skipped: expected move {l.get('size', '?')} pts, under AUTO_MIN_SIZE {e.auto_min_size:g}", flush=True)
                     self._skipped(l, "small", f"expected move {l.get('size', '?')} pts, under {e.auto_min_size:g}")
             todo = keep
+        # AUTO_TREND_SKIP (1 Dec 2026, the owner's choice): skip a * lean that bets against a clearly trending day (30+
+        # minutes in, NIFTY's move since the open at least 40% of the distance travelled, the lean on the other side).
+        # Study startrend: on Kite's real candles (4 Nov-1 Dec) the 20 such leans lost Rs19,758; over nine years the rule
+        # is better on average but in only 3 of 7 years, so it did NOT pass. Off unless set; a lean without the trend
+        # fields is never skipped.
+        if e.auto_trend_skip:
+            keep = []
+            for l in todo:
+                if against_trend(l):
+                    print(f"auto: star {l['at']} {l['lean']} skipped: against the day's trend ({l.get('since_open')}% since the open)", flush=True)
+                    self._skipped(l, "trend", f"against the day's trend (NIFTY {l.get('since_open'):+}% since the open)")
+                else:
+                    keep.append(l)
+            todo = keep
         for l in todo:
             try:
                 tid = e.auto_pick(l)
@@ -794,7 +822,7 @@ class Auto:
     def _skipped(self, lean, kind, why):
         """23 Nov 2026 (owner: the Money page showed 0 picks on a day of ten * leans, each refused for costing more than
         this app's money): every * lean not bought is kept with the day's state, so the Orders and Money pages can say
-        why. kind "small": under AUTO_MIN_SIZE (by design); "refused": the order or a limit said no (since 25 Nov 2026
+        why. kind "small": under AUTO_MIN_SIZE (by design); "trend": against the day's trend (AUTO_TREND_SKIP); "refused": the order or a limit said no (since 25 Nov 2026
         also an order Kite took and then rejected, e.g. for the shared account's margin); "late" (25 Nov 2026): the
         lean reached the server too late to buy."""
         self.engine.skip_note(lean, kind, why)
@@ -878,7 +906,8 @@ class LocalLeans:
         if not out:
             return None
         print(f"local lean {out['at']} {out['lean']}{' (star)' if out.get('confident') else ''}, expected {out.get('size', '?')} pts", flush=True)
-        return {"date": today, "leans": [{**{x: out[x] for x in ("at", "lean", "confident", "size", "typical") if x in out},
+        return {"date": today, "leans": [{**{x: out[x] for x in ("at", "lean", "confident", "size", "typical", "er", "since_open", "k")
+                                             if x in out},
                                           "made": now.strftime("%H:%M"), "from": "server"}]}
 
 
@@ -1043,6 +1072,7 @@ def main():
         engine.auto_min_size = max(0.0, float(os.environ.get("AUTO_MIN_SIZE", "0") or 0))
     except ValueError:
         engine.auto_min_size = 0.0
+    engine.auto_trend_skip = os.environ.get("AUTO_TREND_SKIP", "0").strip() == "1"
     auto = None
     if engine.auto_mode:
         local = None

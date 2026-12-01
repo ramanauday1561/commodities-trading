@@ -449,3 +449,8 @@ opening-range breakout on NIFTY (range = the first 15 minutes; buy a CALL / PUT 
 it; stop at the range middle; target 1R, or no target; out at 15:15), priced as an at-the-money option. Twelve years
 (2,889 trades): 1R -Rs218 a trade (up in 0 of 12 years), stop only -Rs158 (2 of 12). Kite's real option candles (13
 trades, 5-26 Nov 2026): +Rs8,692 and +Rs37,851, a run of trending days. NEITHER PASSES; nothing changes.
+
+Study "startrend" re-run on 1 Dec 2026 (live days 4 Nov-1 Dec): real option candles, 54 picks: the 20 against-the-trend
+leans lost Rs19,758 (3 won), the 34 kept made +Rs24,615. Nine years (1,564 trades): kept +Rs43 a trade vs all +34,
+halves +0.3 / +20.3, since 2022 +9.9, but better in only 3 of 7 years (need 5). STILL DOES NOT PASS. Added to the
+server as the owner's optional switch AUTO_TREND_SKIP (off unless set), like AUTO_MIN_SIZE.

@@ -52,6 +52,7 @@ class NextCandle(unittest.TestCase):
         out = nc.lean(tmp, datetime.combine(today, datetime.min.time(), IST).replace(hour=11), get=lambda s: live)
         self.assertEqual(out["at"], "10:55")
         self.assertIn(out["lean"], ("up", "down"))
+        self.assertTrue(0 <= out["er"] <= 1 and out["k"] == 9 and isinstance(out["since_open"], float))   # the day's trend
         self.assertIn("lost about Rs73", out["record"]["text"])
         self.assertIsNone(nc.lean(tempfile.mkdtemp(), datetime(2026, 10, 29, 11, tzinfo=IST), get=lambda s: live))
         self.assertEqual(meta["day_record"]["quantiles"]["50"], -3801)

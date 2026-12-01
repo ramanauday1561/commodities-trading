@@ -117,6 +117,15 @@ def lean(model_dir, now, get=yahoo_days):
         return None
     out = {"at": start.strftime("%H:%M"), "lean": "up" if p > 0 else "down", "pts": round(p * float(last["price"]), 1),
            "confident": abs(p) >= meta["confident_cut"], "record": meta["record"]}
+    # 1 Dec 2026: how the day is trending when the lean is made (as leanfilter_study.trend_inputs: NIFTY's move since
+    # the open, and that move as a share of the distance travelled since the open, in log moves), for the server's
+    # optional AUTO_TREND_SKIP (study startrend)
+    lr = np.log1p(df["r1"].astype(float))
+    path = float(lr.abs().sum() + abs(np.log1p(float(df["since_open"].iloc[0])) - float(lr.iloc[0])))
+    so = float(last["since_open"])
+    out["since_open"] = round(so * 100, 3)                 # % since the open
+    out["er"] = round(abs(float(np.log1p(so))) / path, 3) if path > 0 else 0.0
+    out["k"] = int(last["k"])
     sp = os.path.join(model_dir, "nextcandle-size.txt")
     if os.path.exists(sp):                                 # the expected size of the next move (movesize_study.py)
         import movesize_study as ms
