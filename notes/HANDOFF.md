@@ -336,3 +336,11 @@ From 5 Nov (this part of the session):
   minutes: +Rs1,836 before charges. The premium was low because the day is the eve of the 1 Dec expiry (the server
   buys the next expiry after today). The other * leans (12:55-14:55) were under 25 points and skipped; on the real
   candles at two strikes out they would have made about +Rs649 (27 Nov the skip saved about Rs881). No rejections.
+- 1 Dec 2026 (weekly expiry day; the server buys the 8 Dec contract): NIFTY 26,033 open, 26,077 high, 25,864 low,
+  25,893 close (-0.3%). Nine * leans, eight "up" on a day that fell; only 12:55 (27.1 points) reached 25 (about -Rs26
+  on the real candles at two strikes out). The eight small ones would have lost about Rs1,010 together (the 12:25
+  down lean alone +Rs3,452). Kite's connector needed a new sign-in, so the real fills were not checked here.
+  **startrend re-run** to 1 Dec: real days strongly for the skip (skipped -Rs19,758 on 20 picks), nine years still
+  3 of 7: not passed. Added **AUTO_TREND_SKIP** (off unless the owner sets it): leans now carry the day's trend
+  (`er`, `since_open` %, `k`, from nextcandle.lean, matching leanfilter_study.trend_inputs exactly on 1 Dec's rows),
+  the server skips a * lean against a trend when the switch is 1 (kind "trend" in auto_skipped, shown on Money).
