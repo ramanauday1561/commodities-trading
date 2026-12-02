@@ -1,1 +1,1 @@
-{"money":null}
+{"money":null,"preds":[{"at":"2026-12-02T09:25+05:30","time":1796203500,"price":25685.8,"pred":25700.88,"lo":25510.21,"hi":25914.7,"check":"down","check_acc":null,"ai_asked":true,"ai_close":25730.0,"ai_conf":68,"ai_why":"Weak opening, lower GIFT Nifty, profit\u2011taking and higher crude pressure suggest continued downside"}],"feed":"kite","candles":[{"time":1796202900,"open":25800.7,"high":25813.85,"low":25672.1,"close":25701.35},{"time":1796203500,"open":25701.7,"high":25702.65,"low":25684.35,"close":25685.8}],"grok_calls":1,"moves":[]}
