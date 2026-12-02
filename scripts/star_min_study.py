@@ -24,6 +24,17 @@ both halves of the years, since 2022, and in at least 70% of the years where eit
 total beats 25's at two strikes out. If several pass, the one with the best layer-2 average. 25 stays otherwise.
 Whether any threshold earns after costs (Rs a day above 0 in 7+ of 10 years) is reported and does not change the
 verdict. A pass goes to the owner before the server changes.
+
+RESULT (run 2 Dec 2026 locally on the data branches; walk-forward * leans 2017-01-02 to 2026-12-02; b 0.543,
+a -0.15; premium 0.874%): NO OTHER VALUE PASSES; 25 STAYS.
+  Layer 2, nine years, Rs a lot a DAY (every trading day): 0 -319, 15 -52, 18 -34, 20 -24, 22 -16, 25 +21.5 (the best;
+    +34 a pick, 1,564 picks), 28 +8, 30 +1, 35 +10. Against 25: every lower value is worse since 2022 (-73 to -248 a
+    day) and in 8 of 9-10 years; every higher value is worse on average and in both halves (better in 4 of 7 years).
+    None earns after costs in most years (25: up in 3 of 10).
+  Layer 1, Kite's real candles (17 days, 4 Nov - 2 Dec), two strikes out, Rs in total: 0 +3,527 (142 picks), 15
+    +7,157, 18 +15,289 (109), 20 +12,103 (90), 22 +10,699 (74), 25 +5,408 (56), 28 -3,278 (38), 30 +529, 35 -480.
+    The live days favour 18-22 (the 18-25 band made about +Rs9,900 on 53 picks; under 18 lost), but 17 days are a
+    small sample and nine years say the opposite in nearly every year. Re-check when ~30 more live days are stored.
 """
 import csv
 import glob

@@ -344,3 +344,5 @@ From 5 Nov (this part of the session):
   3 of 7: not passed. Added **AUTO_TREND_SKIP** (off unless the owner sets it): leans now carry the day's trend
   (`er`, `since_open` %, `k`, from nextcandle.lean, matching leanfilter_study.trend_inputs exactly on 1 Dec's rows),
   the server skips a * lean against a trend when the switch is 1 (kind "trend" in auto_skipped, shown on Money).
+- 2 Dec 2026: **study starmin** (owner: is 25 the ideal minimum?): nine years say 25 is the best value (+Rs21.5 a lot a
+  day; every value from 0 to 35 is worse); the 17 live days favour 18-22. 25 stays; re-check with more live days.

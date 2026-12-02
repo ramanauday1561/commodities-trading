@@ -454,3 +454,8 @@ Study "startrend" re-run on 1 Dec 2026 (live days 4 Nov-1 Dec): real option cand
 leans lost Rs19,758 (3 won), the 34 kept made +Rs24,615. Nine years (1,564 trades): kept +Rs43 a trade vs all +34,
 halves +0.3 / +20.3, since 2022 +9.9, but better in only 3 of 7 years (need 5). STILL DOES NOT PASS. Added to the
 server as the owner's optional switch AUTO_TREND_SKIP (off unless set), like AUTO_MIN_SIZE.
+
+Experiment mode "starmin" (2 Dec 2026, star_min_study.py, asked by the owner: is 25 the ideal AUTO_MIN_SIZE?): 0 / 15 /
+18 / 20 / 22 / 25 / 28 / 30 / 35 points, stop inside each candle, Rs a lot a day. Nine years: 25 is the best (+Rs21.5 a
+day); lower values lose more since 2022 and in 8 of 9-10 years, higher ones are worse on average. Real candles (17 days):
+18-22 did best (18: +Rs15,289 vs 25: +Rs5,408), a small sample against nine years. NONE PASSES; 25 stays.
