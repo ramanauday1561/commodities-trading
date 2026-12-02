@@ -344,3 +344,10 @@ From 5 Nov (this part of the session):
   3 of 7: not passed. Added **AUTO_TREND_SKIP** (off unless the owner sets it): leans now carry the day's trend
   (`er`, `since_open` %, `k`, from nextcandle.lean, matching leanfilter_study.trend_inputs exactly on 1 Dec's rows),
   the server skips a * lean against a trend when the switch is 1 (kind "trend" in auto_skipped, shown on Money).
+- 2 Dec 2026: NIFTY 25,801 open, 25,814 high, 25,537 low, 25,670 close (-0.9%). The leans now carry the day's trend
+  (er, since_open, k) live, as built on 1 Dec. 21 * leans; two of 25+ points, both bought (two strikes out, 8 Dec
+  expiry): 09:35 down, 25550 PUT 153.40 -> 163.10 (+Rs631 before charges); 14:55 down, 25500 PUT 126.85 -> 135.70 at
+  the 15:15 exit (+Rs575). The 19 small * leans were skipped; on the real candles they would have lost about Rs3,551
+  together. AUTO_TREND_SKIP (off) would have changed nothing today: both big leans went with the trend.
+  Live check of the 25-point minimum, 4 Nov-2 Dec (real candles, two strikes out, 10% stop, 30 min): 25+ points 56
+  picks +Rs5,408 (+97 a pick, 23 won); under 25 86 picks -Rs1,881 (-22 a pick, 34 won). Kept.
