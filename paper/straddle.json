@@ -392,25 +392,25 @@
 },
 {
 "d": "2026-12-02",
-"at": "15:15",
+"at": "15:25",
 "strike": 25800,
 "expiry": "2026-12-08",
 "legs": {
 "CE": {
 "sold": 242,
-"now": 130.9,
+"now": 134,
 "stopped": false,
-"pts": 111.1
+"pts": 108
 },
 "PE": {
 "sold": 171,
-"now": 278.1,
+"now": 280,
 "stopped": true,
 "pts": -87.5
 }
 },
-"pts": 19.9,
-"rs": 1293,
-"final": false
+"pts": 16.8,
+"rs": 1092,
+"final": true
 }
 ]
