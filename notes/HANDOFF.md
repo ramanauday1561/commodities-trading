@@ -346,3 +346,9 @@ From 5 Nov (this part of the session):
   the server skips a * lean against a trend when the switch is 1 (kind "trend" in auto_skipped, shown on Money).
 - 2 Dec 2026: **study starmin** (owner: is 25 the ideal minimum?): nine years say 25 is the best value (+Rs21.5 a lot a
   day; every value from 0 to 35 is worse); the 17 live days favour 18-22. 25 stays; re-check with more live days.
+- 3 Dec 2026: NIFTY 25,780 open, 25,820 high, 25,481 low, 25,614 close (-0.2%; down 1.1% from the high by 10:30, then
+  back). Three real picks (two strikes out, 8 Dec expiry): 09:35 down 25650 PUT 108.65 -> 178.15 (+Rs4,518), 09:45
+  down 25600 PUT 120.70 -> 158.95 (+Rs2,486), 10:05 up 25700 CALL 164.75 -> 151.40 (-Rs868): +Rs6,136 before charges.
+  The 09:55 up lean (31.1 points) was not bought: two picks were already open (MAX_OPEN 2); on the real candles it
+  would have lost about Rs1,229. Both up leans bet against a falling day (er 0.74-0.76, NIFTY -0.60 to -0.65% since the
+  open): AUTO_TREND_SKIP (off) would have skipped them, about +Rs868 today. Small * leans skipped: about +Rs1,044 missed.
