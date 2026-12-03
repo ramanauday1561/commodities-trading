@@ -239,3 +239,5 @@ fetched,kind,quote_time,price,change,change_pct,contracts,expiry,nifty_prev_clos
 2026-12-03T14:45+05:30,usdinr_future,,93.4,,,,29-Dec-2026,,,
 2026-12-03T14:55+05:30,gift_nifty,03-Dec-2026 14:54,25706.0,-249,-0.96,44947,29-Dec-2026,25670.0,31.0,0.019
 2026-12-03T14:55+05:30,usdinr_future,,93.41,,,,29-Dec-2026,,,
+2026-12-03T15:05+05:30,gift_nifty,03-Dec-2026 15:04,25732.0,-223,-0.86,45774,29-Dec-2026,25670.0,31.0,0.121
+2026-12-03T15:05+05:30,usdinr_future,,93.35,,,,29-Dec-2026,,,
