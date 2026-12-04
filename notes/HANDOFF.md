@@ -352,3 +352,9 @@ From 5 Nov (this part of the session):
   The 09:55 up lean (31.1 points) was not bought: two picks were already open (MAX_OPEN 2); on the real candles it
   would have lost about Rs1,229. Both up leans bet against a falling day (er 0.74-0.76, NIFTY -0.60 to -0.65% since the
   open): AUTO_TREND_SKIP (off) would have skipped them, about +Rs868 today. Small * leans skipped: about +Rs1,044 missed.
+- 4 Dec 2026: a V-shaped day: NIFTY 25,678 open, down to 25,457 at 10:05 (one 5-minute candle fell 120 points, the
+  next rose 220), 25,803 high, 25,742 close. Kite's login (07:40) and prices worked all day. Two real picks (25850
+  CALL, 8 Dec expiry): 11:05 up 124.70 -> 137.50 (+Rs832), 14:55 up 108.95 -> 107.05 at the 15:15 exit (-Rs124):
+  +Rs709 before charges. The 09:35 down lean (24.9 points, 0.1 under the minimum) was skipped: on Kite's candles its
+  25550 PUT (120.05) would have hit the 10% stop at 09:45 (-Rs900) before the 10:00 fall. No * lean bet against a
+  trend today (AUTO_TREND_SKIP would have changed nothing). Stored candles came after the 15:50 run; checked on Kite.
