@@ -358,3 +358,10 @@ From 5 Nov (this part of the session):
   +Rs709 before charges. The 09:35 down lean (24.9 points, 0.1 under the minimum) was skipped: on Kite's candles its
   25550 PUT (120.05) would have hit the 10% stop at 09:45 (-Rs900) before the 10:00 fall. No * lean bet against a
   trend today (AUTO_TREND_SKIP would have changed nothing). Stored candles came after the 15:50 run; checked on Kite.
+- 5 Dec 2026: SEBI's new timings from **7 Dec 2026** (the owner forwarded Zerodha's note): F&O stocks trade until 15:30
+  (was 15:15), the closing auction is 15:30-15:40, F&O contracts trade until 15:45 (expiring index contracts until
+  15:30; they settle on the 15:00-15:30 VWAP, no longer the auction price). So NIFTY moves in the 15:15 candle again:
+  `nextcandle.last_full` gives 15:15 from 7 Dec (CAS_TO; 15:05 only from 3 Aug to 4 Dec), the live record scores
+  15:15 leans again from 7 Dec, Next 10 shows them, and the server's own lean runs at 15:15 too. Unchanged: the
+  stored 5-minute day (09:15-15:25 bars), the order server's hours (picks until 15:00, out by 15:15, well before any
+  intraday square-off). To check on 7 Dec: the 15:15 and 15:20 bars move, and how Kite's 15:25 bar ends.
