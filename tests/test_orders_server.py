@@ -595,7 +595,8 @@ class Local(unittest.TestCase):
         self.assertEqual(b(t.replace(minute=5, second=20)), "10:05")
         self.assertIsNone(b(t.replace(minute=7, second=5)))                      # too late
         self.assertIsNone(b(t.replace(hour=9, minute=15, second=30)))            # 09:15: nothing finished yet
-        self.assertIsNone(b(t.replace(hour=15, minute=15, second=30)))           # the closing auction: no 15:15 lean
+        self.assertEqual(b(t.replace(hour=15, minute=15, second=30)), "15:15")   # 7 Dec 2026: the auction moved to 15:30
+        self.assertIsNone(b(t.replace(hour=15, minute=25, second=30)))           # the 15:25 stub: never a lean
 
     def test_a_local_star_is_bought_once(self):
         self.k.history5 = lambda tok, a, b: [["2026-11-06T09:55:00+0530", 1, 2, 0.5, 1.5, 0],

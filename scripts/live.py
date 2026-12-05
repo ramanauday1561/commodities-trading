@@ -223,8 +223,9 @@ def next_record(store_dir, today):
     days = []
     for f in sorted(glob.glob(os.path.join(store_dir, "live", "*.json"))):
         d = os.path.basename(f)[:-5]
-        # NIFTY cannot move from 15:15 since the closing auction: old 15:15 leans are not counted (nextcandle.last_full)
-        r = next_day(_load(f, {}), "15:05" if d >= "2026-08-03" else "15:15") if d < today else None
+        # NIFTY could not move from 15:15 during the 15:15 closing auction (3 Aug - 4 Dec 2026): those days' 15:15 leans
+        # are not counted (nextcandle.last_full); from 7 Dec 2026 the auction is at 15:30 and the 15:15 lean counts again
+        r = next_day(_load(f, {}), "15:05" if "2026-08-03" <= d < "2026-12-07" else "15:15") if d < today else None
         if r:
             days.append({"d": d, **r})
     if not days:
