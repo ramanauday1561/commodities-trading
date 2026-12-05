@@ -51,9 +51,12 @@ of every call. Prices come from Zerodha Kite Connect (market data only) after a 
   if the owner wants the check-ins there, update the routine to point at the new session (claude-code-remote
   `update_trigger` / `create_trigger`).
 - NSE holidays come from `scripts/calendars.py` (`is_session(day, "XBOM")`); e.g. 10 Nov and 24 Nov 2026 are holidays.
-- Since 3 Aug 2026 NSE has a **closing auction**: NIFTY stands still from 15:15 and the close is set at 15:30, so the
-  15:15 and 15:20 5-minute bars are flat and the 15:25 bar jumps to the close. Not a data bug. The last lean is 15:05,
-  and the live leans record does not count older 15:15 leans.
+- From 3 Aug to 4 Dec 2026 NSE had a **closing auction** at 15:15: NIFTY stood still from 15:15 and the close was set at
+  15:30, so the 15:15 and 15:20 5-minute bars are flat and the 15:25 bar jumps to the close. Not a data bug. On those
+  days the last lean is 15:05 and the live record does not count 15:15 leans. **From 7 Dec 2026** (SEBI) F&O stocks
+  trade until 15:30, the auction is 15:30-15:40 and F&O contracts trade until 15:45 (expiring index contracts until
+  15:30, settled on the 15:00-15:30 VWAP): the 15:15 lean is back (`nextcandle.last_full`, `CAS_TO`). The order
+  server still buys until 15:00 and sells by 15:15.
 
 ## Running a study or a check in a Claude cloud session
 
