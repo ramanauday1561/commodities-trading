@@ -365,3 +365,8 @@ From 5 Nov (this part of the session):
   15:15 leans again from 7 Dec, Next 10 shows them, and the server's own lean runs at 15:15 too. Unchanged: the
   stored 5-minute day (09:15-15:25 bars), the order server's hours (picks until 15:00, out by 15:15, well before any
   intraday square-off). To check on 7 Dec: the 15:15 and 15:20 bars move, and how Kite's 15:25 bar ends.
+- 7 Dec 2026, first day of SEBI's new timings: NIFTY 25,727 open, 25,677 low, 25,856 high, 25,846 close (+0.4%, a
+  slow climb). The 15:15 and 15:20 5-minute bars moved (15:15-15:25 range 25,828-25,846) and the 15:25 bar was an
+  ordinary candle (no jump): the closing auction no longer freezes NIFTY before 15:30. The 15:15 lean came back as
+  built (#158): up, right (+8.7 points). A quiet day: the largest expected move of any lean was 20.3 points, only two
+  * leans (15:05, 15:15, both small and after 15:00), so no pick (Kite shows no trades at all).
