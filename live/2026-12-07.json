@@ -1,1 +1,1 @@
-{"money":null}
+{"money":null,"preds":[{"at":"2026-12-07T09:25+05:30","time":1796635500,"price":25728.85,"pred":25749.5,"lo":25596.05,"hi":25927.36,"check":"up","check_acc":null,"ai_asked":true,"ai_close":25745.0,"ai_conf":62,"ai_why":"NIFTY is trading near its open with modest gains and no strong news, suggesting a modest close above yesterday's level"}],"feed":"kite","candles":[{"time":1796634900,"open":25726.9,"high":25789.2,"low":25688.4,"close":25746.1},{"time":1796635500,"open":25746.1,"high":25746.1,"low":25726.35,"close":25728.85}],"grok_calls":1,"moves":[]}
