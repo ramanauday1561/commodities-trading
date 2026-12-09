@@ -370,3 +370,14 @@ From 5 Nov (this part of the session):
   ordinary candle (no jump): the closing auction no longer freezes NIFTY before 15:30. The 15:15 lean came back as
   built (#158): up, right (+8.7 points). A quiet day: the largest expected move of any lean was 20.3 points, only two
   * leans (15:05, 15:15, both small and after 15:00), so no pick (Kite shows no trades at all).
+- 8 Dec 2026 (weekly expiry; the server buys the 15 Dec contract): NIFTY 25,885 open, 26,142 high (+1.1% by midday),
+  25,874 low, 25,931 close. One real pick: 12:05 down (25.9 points), 25950 PUT 127.50 -> 127.90 after 30 minutes
+  (+Rs26 before charges, about -Rs100 after). The 10:25 and 11:05 up leans (20.3 and 18.0 points) were skipped by the
+  25-point minimum; on the real candles they would have made about +Rs2,402. Money's zero-pick days (#160) are live.
+  Live size check, 4 Nov-8 Dec (22 days, real candles, two strikes out, 10% stop, 30 min, every * lean to 14:55):
+  25+ points 63 picks +Rs10,619 (+169 a pick); 18-25 points 59 picks +Rs11,574 (+196); under 18 33 picks -Rs11,762
+  (-356). Nine years (study starmin) still favour 25; re-check the 18-25 band when ~30 more live days are stored.
+- 9 Dec 2026: NIFTY 25,938 open, 26,042 high, 25,840 low, 25,911 close (-0.1%), a range day. Only two * leans, both
+  under 25 points (10:15 down 22.5, 10:45 up 20.5): no pick. On the real candles (two strikes out) they would have made
+  +Rs1,921 and -Rs198 (+Rs1,723 together), the 18-25 band again. The Kite connector needed a new sign-in here, so
+  "no pick" rests on the minimum, not on Kite's order list.
