@@ -377,3 +377,7 @@ From 5 Nov (this part of the session):
   Live size check, 4 Nov-8 Dec (22 days, real candles, two strikes out, 10% stop, 30 min, every * lean to 14:55):
   25+ points 63 picks +Rs10,619 (+169 a pick); 18-25 points 59 picks +Rs11,574 (+196); under 18 33 picks -Rs11,762
   (-356). Nine years (study starmin) still favour 25; re-check the 18-25 band when ~30 more live days are stored.
+- 9 Dec 2026: NIFTY 25,938 open, 26,042 high, 25,840 low, 25,911 close (-0.1%), a range day. Only two * leans, both
+  under 25 points (10:15 down 22.5, 10:45 up 20.5): no pick. On the real candles (two strikes out) they would have made
+  +Rs1,921 and -Rs198 (+Rs1,723 together), the 18-25 band again. The Kite connector needed a new sign-in here, so
+  "no pick" rests on the minimum, not on Kite's order list.
