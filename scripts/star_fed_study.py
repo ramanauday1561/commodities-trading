@@ -17,6 +17,17 @@ real option candles (4 Nov 2026 on) hold no session after a Fed decision yet, so
 Pass rule, fixed before the run. A variant passes only if, over 2021-2026, (1) the picks it skips lose money on
 average after costs, and (2) the rule with the skip earns more Rs a lot a DAY than the server's rule on average, since
 2022, and in at least 4 of the 6 years. A pass goes to the owner as an optional switch; nothing changes otherwise.
+
+RESULT (run 9 Dec 2026 locally on the data branches; 47 sessions after a Fed decision, 2021-01-01 to 2026-12-09;
+b 0.538, a -0.10, premium 0.868%): NEITHER VARIANT PASSES.
+  Server rule, 2021-2026: 1,568 picks, +Rs50 a pick; on sessions after a Fed decision 41 picks, -Rs65 a pick (17 won);
+  on other sessions +Rs53.
+  DAY (skip the whole session): skips 41 picks, -Rs2,660 in total; Rs a day +1.8 better on average but -1.7 since 2022,
+    better in 3 of 6 years (by year the skipped picks made: 2021 -4,709, 2022 -5,073, 2024 -986, 2025 +704, 2026
+    +7,405). MORNING (skip 09:25-10:15): skips only 8 picks, -Rs521 a pick (3 won), +2.9 a day, +3.4 since 2022, but
+    better in 3 of 6 years (needs 4).
+  Post-Fed sessions were worse on average, but 41 picks (8 in the first hour) are too few, and in 2026 they made money.
+  The server is unchanged; the owner can stand aside for a Fed day by hand (AUTO_STAR=practice for the day).
 """
 import json
 import os
