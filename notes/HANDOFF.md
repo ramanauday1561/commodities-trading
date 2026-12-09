@@ -381,3 +381,7 @@ From 5 Nov (this part of the session):
   under 25 points (10:15 down 22.5, 10:45 up 20.5): no pick. On the real candles (two strikes out) they would have made
   +Rs1,921 and -Rs198 (+Rs1,723 together), the 18-25 band again. The Kite connector needed a new sign-in here, so
   "no pick" rests on the minimum, not on Kite's order list.
+- 9 Dec 2026 evening: the owner asked to consider the Fed decision (9 Dec, 14:00 ET = 00:30 IST 10 Dec) for the 10 Dec
+  session. The 09:15 signal already stands aside after US events (todaycall); the * picks did not. **Study starfed**:
+  post-Fed sessions worse on average (-Rs65 a pick vs +Rs53, 41 picks since 2021) but not steadily (3 of 6 years):
+  not passed, server unchanged. US CPI comes out on 10 Dec after NSE's close, so it moves 11 Dec.

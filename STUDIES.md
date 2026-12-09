@@ -459,3 +459,8 @@ Experiment mode "starmin" (2 Dec 2026, star_min_study.py, asked by the owner: is
 18 / 20 / 22 / 25 / 28 / 30 / 35 points, stop inside each candle, Rs a lot a day. Nine years: 25 is the best (+Rs21.5 a
 day); lower values lose more since 2022 and in 8 of 9-10 years, higher ones are worse on average. Real candles (17 days):
 18-22 did best (18: +Rs15,289 vs 25: +Rs5,408), a small sample against nine years. NONE PASSES; 25 stays.
+
+Experiment mode "starfed" (9 Dec 2026, star_fed_study.py, asked by the owner before the 10 Dec session after the Fed
+decision): no * pick on the session after a Fed decision (DAY) or in its first hour (MORNING). 2021-2026, 47 such
+sessions: the server's * picks made -Rs65 a pick there (41 picks) vs +Rs53 on other days; the first hour -Rs521 a pick
+but only 8 picks. Better on average, but in only 3 of 6 years (2026's post-Fed picks made +Rs7,405). NEITHER PASSES.
