@@ -385,3 +385,8 @@ From 5 Nov (this part of the session):
   session. The 09:15 signal already stands aside after US events (todaycall); the * picks did not. **Study starfed**:
   post-Fed sessions worse on average (-Rs65 a pick vs +Rs53, 41 picks since 2021) but not steadily (3 of 6 years):
   not passed, server unchanged. US CPI comes out on 10 Dec after NSE's close, so it moves 11 Dec.
+- 10 Dec 2026 (the session after the Fed's 9 Dec hike to 4.00-4.25%, with two more hikes pencilled in for 2027): the
+  owner chose real money from the open (no paper hour). NIFTY 25,891 open, up to 26,008 at 09:30, then down all day to
+  25,723 (-0.7%), the low in the last candle; the first hour swung 176 points (25,832-26,008). Only two * leans, both
+  under 25 points (14:15 up 21.4, 14:25 down 18.5): no pick (Kite shows only the other app's trades). On the real
+  candles they would have made +Rs511 and -Rs815. US CPI comes out tonight, after NSE's close: it moves 11 Dec.
