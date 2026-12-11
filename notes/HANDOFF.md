@@ -390,3 +390,8 @@ From 5 Nov (this part of the session):
   25,723 (-0.7%), the low in the last candle; the first hour swung 176 points (25,832-26,008). Only two * leans, both
   under 25 points (14:15 up 21.4, 14:25 down 18.5): no pick (Kite shows only the other app's trades). On the real
   candles they would have made +Rs511 and -Rs815. US CPI comes out tonight, after NSE's close: it moves 11 Dec.
+- 11 Dec 2026 (after the US CPI release): NIFTY opened at 25,590 (-0.5% gap down, the day's low at 09:15) and climbed
+  all day to 25,954, closing near the high at 25,942 (+0.9%). Two real picks, both CALLs on the 15 Dec expiry: 14:35 up
+  (25.5 points) 26000 CALL 101.50 -> 106.50 at 15:05 (+Rs325); 14:55 up (30.6 points) 26050 CALL 97.70 -> 88.60, stopped
+  at 15:02 (-Rs592) while NIFTY went on to close at the high: -Rs267 before charges. The early rally had only small *
+  leans (the biggest move came 09:15-10:30 with no 25+ lean). Small * leans together about +Rs327 on the real candles.
