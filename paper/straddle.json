@@ -550,5 +550,28 @@
 "pts": -118.65,
 "rs": -7712,
 "final": true
+},
+{
+"d": "2026-12-11",
+"at": "09:25",
+"strike": 25600,
+"expiry": "2026-12-15",
+"legs": {
+"CE": {
+"sold": 192.55,
+"now": 196.55,
+"stopped": false,
+"pts": -4.0
+},
+"PE": {
+"sold": 130.15,
+"now": 130.95,
+"stopped": false,
+"pts": -0.8
+}
+},
+"pts": -8.5,
+"rs": -552,
+"final": false
 }
 ]
