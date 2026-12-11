@@ -1,1 +1,1 @@
-{"money":null,"preds":[{"at":"2026-12-11T09:25+05:30","time":1796981100,"price":25625.2,"pred":25621.07,"lo":25483.58,"hi":25769.15,"check":"down","check_acc":null,"ai_asked":true,"ai_close":25630.0,"ai_conf":55,"ai_why":"weak pre\u2011market sentiment and US rate\u2011risk pressure keep Nifty below yesterday\u2019s close"}],"feed":"kite","candles":[{"time":1796980500,"open":25590.35,"high":25672.55,"low":25549.9,"close":25625.0},{"time":1796981100,"open":25625.85,"high":25627.2,"low":25617.75,"close":25625.2}],"grok_calls":1,"moves":[]}
+{"money":null}
