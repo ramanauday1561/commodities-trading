@@ -395,3 +395,8 @@ From 5 Nov (this part of the session):
   (25.5 points) 26000 CALL 101.50 -> 106.50 at 15:05 (+Rs325); 14:55 up (30.6 points) 26050 CALL 97.70 -> 88.60, stopped
   at 15:02 (-Rs592) while NIFTY went on to close at the high: -Rs267 before charges. The early rally had only small *
   leans (the biggest move came 09:15-10:30 with no 25+ lean). Small * leans together about +Rs327 on the real candles.
+- 14 Dec 2026 (eve of the 15 Dec weekly expiry): NIFTY 25,989 open (the day's high), down to 25,798 at 12:15, 25,886
+  close (-0.2%). One real pick: 09:35 up (27.4 points), the 15 Dec 26000 CALL (one day to expiry) 77.60 -> stopped at
+  70.25 after 32 seconds (-Rs478 before charges). Small * leans skipped: about +Rs1,094 on the real candles (12:15 up
+  +Rs1,973). Checked whether eve-of-expiry picks should buy next week's option instead (real candles, 13 picks of 25+
+  points on such days since 4 Nov): the one-day option made +Rs8,910, next week's +Rs7,651: no case to change.
