@@ -19,6 +19,17 @@ Pass rule, fixed before the run. A value is "best" only if, on layer 2, its Rs a
 average, since 2022, and in at least 70% of the years where either has picks; AND its layer-1 total (real candles) is
 above zero. Otherwise no value is clearly best, and the report says which one each layer favours. Whether any value
 earns after costs in most years is reported and does not change the verdict.
+
+RESULT (run 15 Dec 2026 locally on the data branches; walk-forward * leans 2017-01-02 to 2026-12-15; b 0.538,
+a -0.09, premium 0.852%): NO VALUE IS CLEARLY BEST; the two layers point opposite ways.
+  Layer 2, nine years, Rs a lot a day with at most 2 picks open: 18 -2.6 (since 2022 -36.6, up in 3 of 10 years),
+    21 +21.6 (+26.0, up in 5 of 10), 25 +39.0 (+85.2, up in 3 of 10). 25 beats 18 in 7 of 9 years and 21 beats 18 in
+    7 of 9; 25 beats 21 on average and since 2022 but in only 5 of 8 years (needs 6). 2024 carries all three (+452 to
+    +557 a day); 2025 and 2026 are negative for all three in the model.
+  Layer 1, Kite's real candles (23 days, 4 Nov - 15 Dec, two strikes out, at most 2 open): 18 +Rs36,902 (122 picks,
+    17 up / 6 down days, +Rs27,601 without its best day), 21 +Rs23,010 (97 picks, 13 / 10), 25 +Rs15,405 (59 picks, 9 / 9).
+  Nine years rank 25 > 21 > 18; the live weeks rank 18 > 21 > 25. 18 is the worst value over nine years (worse than
+  25 and 21 in 7 of 9 years); 21 is the only one positive in both layers and up in the most years (5 of 10).
 """
 import csv
 import glob

@@ -464,3 +464,8 @@ Experiment mode "starfed" (9 Dec 2026, star_fed_study.py, asked by the owner bef
 decision): no * pick on the session after a Fed decision (DAY) or in its first hour (MORNING). 2021-2026, 47 such
 sessions: the server's * picks made -Rs65 a pick there (41 picks) vs +Rs53 on other days; the first hour -Rs521 a pick
 but only 8 picks. Better on average, but in only 3 of 6 years (2026's post-Fed picks made +Rs7,405). NEITHER PASSES.
+
+Experiment mode "starmin3" (15 Dec 2026, star_min3_study.py, asked by the owner after switching AUTO_MIN_SIZE to 18):
+18 vs 21 vs 25 with the server's limit of 2 open picks. Nine years, Rs a lot a day: 18 -2.6, 21 +21.6, 25 +39.0 (18
+worst in 7 of 9 years; 25 vs 21 not steady, 5 of 8). Real candles, 23 days: 18 +Rs36,902, 21 +Rs23,010, 25 +Rs15,405.
+NO VALUE IS CLEARLY BEST: the layers rank them in opposite order; 21 is the only value positive in both.

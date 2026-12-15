@@ -412,3 +412,6 @@ From 5 Nov (this part of the session):
   down 25850 PUT 150.15 -> 189.05 (+Rs2,529), 09:55 up 25900 CALL 191.40 -> 199.20 (+Rs507), 10:15 up 25950 CALL 171.55
   -> 171.80 (+Rs16): +Rs3,052 before charges. The 10:15 lean expected 24.8 points, so the server bought under 25:
   the owner set AUTO_MIN_SIZE=18 on 15 Dec (confirmed), after the 14 Dec 18-25 tally (nine years: 18-25 lost in 7 of 9 years; live 4 Nov-14 Dec: +Rs222 a pick). Review after 2-3 weeks; back to 25 if the 18-25 picks lose on most days.
+- 15 Dec 2026 evening: **study starmin3** (owner: 18, 21 or 25?), with the 2-open-picks limit: nine years rank 25 >
+  21 > 18 (Rs a day +39.0 / +21.6 / -2.6), the 23 live days rank 18 > 21 > 25 (+Rs36,902 / +23,010 / +15,405). No value
+  passes as best; 21 is the only one positive in both. The owner's choice stays the setting (18 since 15 Dec).
