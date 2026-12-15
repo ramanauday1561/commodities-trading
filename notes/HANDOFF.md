@@ -395,3 +395,8 @@ From 5 Nov (this part of the session):
   (25.5 points) 26000 CALL 101.50 -> 106.50 at 15:05 (+Rs325); 14:55 up (30.6 points) 26050 CALL 97.70 -> 88.60, stopped
   at 15:02 (-Rs592) while NIFTY went on to close at the high: -Rs267 before charges. The early rally had only small *
   leans (the biggest move came 09:15-10:30 with no 25+ lean). Small * leans together about +Rs327 on the real candles.
+- 15 Dec 2026 (weekly expiry; the server buys the 22 Dec contract): NIFTY 26,017 open (gap up), 26,050 high at 09:20,
+  down to 25,815 at 09:55, back to 25,939 close (+0.2%). Three real picks, all held 30 minutes, none stopped: 09:35
+  down 25850 PUT 150.15 -> 189.05 (+Rs2,529), 09:55 up 25900 CALL 191.40 -> 199.20 (+Rs507), 10:15 up 25950 CALL 171.55
+  -> 171.80 (+Rs16): +Rs3,052 before charges. The 10:15 lean expected 24.8 points, so the server bought under 25:
+  the owner's AUTO_MIN_SIZE is apparently 18 now (after the 14 Dec 18-25 tally); not confirmed on the VPS here.
