@@ -223,8 +223,9 @@ def next_record(store_dir, today):
     days = []
     for f in sorted(glob.glob(os.path.join(store_dir, "live", "*.json"))):
         d = os.path.basename(f)[:-5]
-        # NIFTY cannot move from 15:15 since the closing auction: old 15:15 leans are not counted (nextcandle.last_full)
-        r = next_day(_load(f, {}), "15:05" if d >= "2026-08-03" else "15:15") if d < today else None
+        # NIFTY could not move from 15:15 during the 15:15 closing auction (3 Aug - 4 Dec 2026): those days' 15:15 leans
+        # are not counted (nextcandle.last_full); from 7 Dec 2026 the auction is at 15:30 and the 15:15 lean counts again
+        r = next_day(_load(f, {}), "15:05" if "2026-08-03" <= d < "2026-12-07" else "15:15") if d < today else None
         if r:
             days.append({"d": d, **r})
     if not days:
@@ -234,6 +235,7 @@ def next_record(store_dir, today):
     return {"since": days[0]["d"], "days": len(days), "leans": sum(x["leans"] for x in days),
             "right": sum(x["right"] for x in days), "rs": sum(x["rs"] for x in days),
             "losing_days": sum(x["rs"] < 0 for x in days), "by_day": days[-10:],
+            "trading_days": [x["d"] for x in days][-120:],       # 7 Dec 2026: Money lists days with no pick too
             "star": {"days": len(stars), "leans": sum(s["leans"] for s in stars), "right": sum(s["right"] for s in stars),
                      "pts": round(sum(s["pts"] for s in stars), 1), "up_days": sum(s["pts"] > 0 for s in stars)} if stars else None,
             "star_big": {"min_size": BIG_STAR, "days": len(big), "leans": sum(s["leans"] for s in big),

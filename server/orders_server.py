@@ -849,14 +849,16 @@ class LocalLeans:
 
     @staticmethod
     def boundary(now):
-        """'HH:MM' of the 10-minute boundary just passed (09:25 ... 15:05) when now is 15-120 s after it, else None."""
+        """'HH:MM' of the 10-minute boundary just passed (09:25 ... 15:15) when now is 15-120 s after it, else None.
+        (nextcandle.last_full decides whether the 15:15 candle gets a lean: not during the 15:15 closing auction of
+        3 Aug - 4 Dec 2026; the auction moved to 15:30 on 7 Dec 2026.)"""
         m = (now.hour * 60 + now.minute - (9 * 60 + 15)) * 60 + now.second
         n, into = divmod(m, 600)
         if n < 1 or not LOCAL_FROM <= into < LOCAL_UNTIL:
             return None
         b = 9 * 60 + 15 + 10 * n
         hm_ = f"{b // 60:02d}:{b % 60:02d}"
-        return hm_ if hm_ <= "15:05" else None
+        return hm_ if hm_ <= "15:15" else None
 
     def _model(self, today):
         if self.model_day == today:

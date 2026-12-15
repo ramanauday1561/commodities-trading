@@ -73,6 +73,11 @@ function appView(m) {
   const days = before.concat(a.days.map(x => ({ d: x.d, net: x.net, orders: x.picks })));
   if (td.picks && !days.some(x => x.d === m.day)) days.push({ d: m.day, net: td.net, orders: td.picks });
   else days.forEach(x => { if (x.d === m.day) { x.net = td.net; x.orders = td.picks; } });
+  // 7 Dec 2026 (owner: days with no pick were missing): every finished trading day since the first one here, from the
+  // live leans record (next-nifty.json), with ₹0 and 0 picks when the server bought nothing
+  const first = days.length ? days.map(x => x.d).sort()[0] : since;
+  (tradingDays || []).forEach(d => { if (d >= first && d < m.day && !days.some(x => x.d === d)) days.push({ d, net: 0, orders: 0 }); });
+  days.sort((x, y) => x.d < y.d ? -1 : 1);
   return { ...m, app: true, free_to_trade: a.free, history: days,
            today: { start: a.start_today, net: td.net, pnl: td.net + td.charges, charges: td.charges, now: a.now, orders: td.picks } };
 }
@@ -95,13 +100,13 @@ function draw(m) {
     ${m.app ? `<div class="k-kv"><span>In open picks</span><b>${k0(m.app_money.in_use)}</b></div>` : ''}
     <div class="k-kv"><span>${m.app ? 'Free for this app' : 'Free to trade in Kite'}</span><b>${k0(m.free_to_trade)}</b></div>
     ${m.charges && m.charges.source === 'estimate' ? UI.alert('Kite did not give the charges just now: about ₹120 a round trip is used.') : ''}`);
-  const h = (m.history || []).filter(x => x.orders || x.d === m.day), tot = h.reduce((a, x) => a + x.net, 0);
+  const h = m.app ? (m.history || []) : (m.history || []).filter(x => x.orders || x.d === m.day), tot = h.reduce((a, x) => a + x.net, 0);
   if (!h.length) { $('days').innerHTML = ''; return; }
   const max = Math.max(...h.map(x => Math.abs(x.net)), 1);
   $('days').innerHTML = sec('days', 'calendar', 'Every trading day', `since ${day(h[0].d)}`, `<span class="${cls(tot)}">${rs(tot)}</span>`,
-    `<div class="k-tiles k-two">${tile(rs(tot), 'total after charges', cls(tot))}${tile(`${h.filter(x => x.net > 0).length} up · ${h.filter(x => x.net < 0).length} down`, 'days')}</div>
+    `<div class="k-tiles k-two">${tile(rs(tot), 'total after charges', cls(tot))}${tile(`${h.filter(x => x.net > 0).length} up · ${h.filter(x => x.net < 0).length} down`, `days${h.some(x => !x.orders) ? ` · ${h.filter(x => !x.orders).length} with no pick` : ''}`)}</div>
     <div class="bars" role="img" aria-label="Each day's result after charges">${h.slice(-30).map(x =>        // up days grow up from the middle line, down days down
-      `<i title="${day(x.d)}: ${rs(x.net)}"><b style="height:${Math.max(2, Math.abs(x.net) / max * 50)}%;${x.net >= 0 ? 'bottom' : 'top'}:50%;background:var(--${x.net >= 0 ? 'up' : 'down'})"></b></i>`).join('')}</div>
+      `<i title="${day(x.d)}: ${rs(x.net)}"><b style="height:${Math.max(2, Math.abs(x.net) / max * 50)}%;${x.net >= 0 ? 'bottom' : 'top'}:50%;background:var(--${x.net > 0 ? 'up' : x.net < 0 ? 'down' : 'muted'})"></b></i>`).join('')}</div>
     <table class="k-tbl"><tr><th>Day</th><th class="n">${m.app ? 'Picks' : 'Orders'}</th><th class="n">After charges</th></tr>
     ${h.slice().reverse().slice(0, 15).map(x => `<tr><td class="k-t1">${day(x.d)}</td><td class="n m">${x.orders || 0}</td><td class="n"><span class="k-pill ${cls(x.net) || 'm'}">${rs(x.net)}</span></td></tr>`).join('')}</table>`);
 }
@@ -141,8 +146,10 @@ function skippedNote(sk) {
   return UI.alert(`<b>${missed} ★ pick${missed > 1 ? 's' : ''} not bought today</b>.${why}${lateTxt}${designTxt ? ' Also ' + designTxt : ''}`, 'bad');
 }
 
+let tradingDays = null;           // finished trading days (next-nifty.json live_record), for the days with no pick
 async function load() {
   if (document.hidden) return;
+  if (!tradingDays) try { const n = await siteJSON('next-nifty.json'); tradingDays = (n && n.live_record && n.live_record.trading_days) || null; } catch (e) {}
   if (!srv || !code) {
     $('today').innerHTML = '<div class="m">Connect your order server on the <a href="orders.html">Orders</a> page first; this page uses the same address and passcode.</div>';
     return;

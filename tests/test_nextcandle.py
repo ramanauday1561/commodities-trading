@@ -72,6 +72,8 @@ class NextCandle(unittest.TestCase):
         self.assertEqual(nc.last_full(date(2026, 7, 31)), "15:15")
         self.assertEqual(nc.last_full(date(2026, 8, 3)), "15:05")
         self.assertEqual(nc.last_full(date(2026, 11, 9)), "15:05")
+        self.assertEqual(nc.last_full(date(2026, 12, 4)), "15:05")
+        self.assertEqual(nc.last_full(date(2026, 12, 7)), "15:15")       # SEBI: auction 15:30-15:40 from 7 Dec 2026
 
     def test_replay_a_day(self):
         import json as js

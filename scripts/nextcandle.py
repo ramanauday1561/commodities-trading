@@ -41,12 +41,15 @@ LAST_FULL = "15:15"
 # day since; the 15:25 bar jumps to the close). The 15:15 lean is then about a candle NIFTY cannot move in: a sure
 # loss of the costs (Rs120 a lot on the page's pricing; on real option prices 3 of its 4 days lost). The last lean on
 # those days is for the 15:05 candle.
-CAS_FROM, LAST_FULL_CAS = date(2026, 8, 3), "15:05"
+# 5 Dec 2026 (SEBI's revised timings, effective 7 Dec 2026): F&O stocks trade normally until 15:30 and the closing
+# auction moves to 15:30-15:40, so NIFTY moves in the 15:15 candle again and the 15:15 lean comes back (the 15:25
+# candle is still a 5-minute stub, never in the test).
+CAS_FROM, CAS_TO, LAST_FULL_CAS = date(2026, 8, 3), date(2026, 12, 7), "15:05"
 
 
 def last_full(day):
     """The start of the last 10-minute candle a lean is made for on that day."""
-    return LAST_FULL_CAS if day >= CAS_FROM else LAST_FULL
+    return LAST_FULL_CAS if CAS_FROM <= day < CAS_TO else LAST_FULL
 STALE = pd.Timedelta(minutes=6)          # runs come about 40 seconds into each candle; more than 6 minutes in is stale                     # the 15:25 candle is only 5 minutes; it was never in the test, so no lean for it
 
 

@@ -209,6 +209,8 @@ STUDIES = {
     "stargrace": ("star_grace_study", "main"),
     "starlate": ("star_late_study", "main"),
     "orb": ("orb_study", "main"),
+    "starmin": ("star_min_study", "main"),
+    "starfed": ("star_fed_study", "main"),
     "starhold": ("star_hold_study", "main"),
     "starrules": ("star_rules_study", "main"),
     "startarget": ("star_target_study", "main"),

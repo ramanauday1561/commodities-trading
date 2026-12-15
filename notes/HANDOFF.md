@@ -351,3 +351,59 @@ From 5 Nov (this part of the session):
   together. AUTO_TREND_SKIP (off) would have changed nothing today: both big leans went with the trend.
   Live check of the 25-point minimum, 4 Nov-2 Dec (real candles, two strikes out, 10% stop, 30 min): 25+ points 56
   picks +Rs5,408 (+97 a pick, 23 won); under 25 86 picks -Rs1,881 (-22 a pick, 34 won). Kept.
+- 2 Dec 2026: **study starmin** (owner: is 25 the ideal minimum?): nine years say 25 is the best value (+Rs21.5 a lot a
+  day; every value from 0 to 35 is worse); the 17 live days favour 18-22. 25 stays; re-check with more live days.
+- 3 Dec 2026: NIFTY 25,780 open, 25,820 high, 25,481 low, 25,614 close (-0.2%; down 1.1% from the high by 10:30, then
+  back). Three real picks (two strikes out, 8 Dec expiry): 09:35 down 25650 PUT 108.65 -> 178.15 (+Rs4,518), 09:45
+  down 25600 PUT 120.70 -> 158.95 (+Rs2,486), 10:05 up 25700 CALL 164.75 -> 151.40 (-Rs868): +Rs6,136 before charges.
+  The 09:55 up lean (31.1 points) was not bought: two picks were already open (MAX_OPEN 2); on the real candles it
+  would have lost about Rs1,229. Both up leans bet against a falling day (er 0.74-0.76, NIFTY -0.60 to -0.65% since the
+  open): AUTO_TREND_SKIP (off) would have skipped them, about +Rs868 today. Small * leans skipped: about +Rs1,044 missed.
+- 4 Dec 2026: a V-shaped day: NIFTY 25,678 open, down to 25,457 at 10:05 (one 5-minute candle fell 120 points, the
+  next rose 220), 25,803 high, 25,742 close. Kite's login (07:40) and prices worked all day. Two real picks (25850
+  CALL, 8 Dec expiry): 11:05 up 124.70 -> 137.50 (+Rs832), 14:55 up 108.95 -> 107.05 at the 15:15 exit (-Rs124):
+  +Rs709 before charges. The 09:35 down lean (24.9 points, 0.1 under the minimum) was skipped: on Kite's candles its
+  25550 PUT (120.05) would have hit the 10% stop at 09:45 (-Rs900) before the 10:00 fall. No * lean bet against a
+  trend today (AUTO_TREND_SKIP would have changed nothing). Stored candles came after the 15:50 run; checked on Kite.
+- 5 Dec 2026: SEBI's new timings from **7 Dec 2026** (the owner forwarded Zerodha's note): F&O stocks trade until 15:30
+  (was 15:15), the closing auction is 15:30-15:40, F&O contracts trade until 15:45 (expiring index contracts until
+  15:30; they settle on the 15:00-15:30 VWAP, no longer the auction price). So NIFTY moves in the 15:15 candle again:
+  `nextcandle.last_full` gives 15:15 from 7 Dec (CAS_TO; 15:05 only from 3 Aug to 4 Dec), the live record scores
+  15:15 leans again from 7 Dec, Next 10 shows them, and the server's own lean runs at 15:15 too. Unchanged: the
+  stored 5-minute day (09:15-15:25 bars), the order server's hours (picks until 15:00, out by 15:15, well before any
+  intraday square-off). To check on 7 Dec: the 15:15 and 15:20 bars move, and how Kite's 15:25 bar ends.
+- 7 Dec 2026, first day of SEBI's new timings: NIFTY 25,727 open, 25,677 low, 25,856 high, 25,846 close (+0.4%, a
+  slow climb). The 15:15 and 15:20 5-minute bars moved (15:15-15:25 range 25,828-25,846) and the 15:25 bar was an
+  ordinary candle (no jump): the closing auction no longer freezes NIFTY before 15:30. The 15:15 lean came back as
+  built (#158): up, right (+8.7 points). A quiet day: the largest expected move of any lean was 20.3 points, only two
+  * leans (15:05, 15:15, both small and after 15:00), so no pick (Kite shows no trades at all).
+- 8 Dec 2026 (weekly expiry; the server buys the 15 Dec contract): NIFTY 25,885 open, 26,142 high (+1.1% by midday),
+  25,874 low, 25,931 close. One real pick: 12:05 down (25.9 points), 25950 PUT 127.50 -> 127.90 after 30 minutes
+  (+Rs26 before charges, about -Rs100 after). The 10:25 and 11:05 up leans (20.3 and 18.0 points) were skipped by the
+  25-point minimum; on the real candles they would have made about +Rs2,402. Money's zero-pick days (#160) are live.
+  Live size check, 4 Nov-8 Dec (22 days, real candles, two strikes out, 10% stop, 30 min, every * lean to 14:55):
+  25+ points 63 picks +Rs10,619 (+169 a pick); 18-25 points 59 picks +Rs11,574 (+196); under 18 33 picks -Rs11,762
+  (-356). Nine years (study starmin) still favour 25; re-check the 18-25 band when ~30 more live days are stored.
+- 9 Dec 2026: NIFTY 25,938 open, 26,042 high, 25,840 low, 25,911 close (-0.1%), a range day. Only two * leans, both
+  under 25 points (10:15 down 22.5, 10:45 up 20.5): no pick. On the real candles (two strikes out) they would have made
+  +Rs1,921 and -Rs198 (+Rs1,723 together), the 18-25 band again. The Kite connector needed a new sign-in here, so
+  "no pick" rests on the minimum, not on Kite's order list.
+- 9 Dec 2026 evening: the owner asked to consider the Fed decision (9 Dec, 14:00 ET = 00:30 IST 10 Dec) for the 10 Dec
+  session. The 09:15 signal already stands aside after US events (todaycall); the * picks did not. **Study starfed**:
+  post-Fed sessions worse on average (-Rs65 a pick vs +Rs53, 41 picks since 2021) but not steadily (3 of 6 years):
+  not passed, server unchanged. US CPI comes out on 10 Dec after NSE's close, so it moves 11 Dec.
+- 10 Dec 2026 (the session after the Fed's 9 Dec hike to 4.00-4.25%, with two more hikes pencilled in for 2027): the
+  owner chose real money from the open (no paper hour). NIFTY 25,891 open, up to 26,008 at 09:30, then down all day to
+  25,723 (-0.7%), the low in the last candle; the first hour swung 176 points (25,832-26,008). Only two * leans, both
+  under 25 points (14:15 up 21.4, 14:25 down 18.5): no pick (Kite shows only the other app's trades). On the real
+  candles they would have made +Rs511 and -Rs815. US CPI comes out tonight, after NSE's close: it moves 11 Dec.
+- 11 Dec 2026 (after the US CPI release): NIFTY opened at 25,590 (-0.5% gap down, the day's low at 09:15) and climbed
+  all day to 25,954, closing near the high at 25,942 (+0.9%). Two real picks, both CALLs on the 15 Dec expiry: 14:35 up
+  (25.5 points) 26000 CALL 101.50 -> 106.50 at 15:05 (+Rs325); 14:55 up (30.6 points) 26050 CALL 97.70 -> 88.60, stopped
+  at 15:02 (-Rs592) while NIFTY went on to close at the high: -Rs267 before charges. The early rally had only small *
+  leans (the biggest move came 09:15-10:30 with no 25+ lean). Small * leans together about +Rs327 on the real candles.
+- 15 Dec 2026 (weekly expiry; the server buys the 22 Dec contract): NIFTY 26,017 open (gap up), 26,050 high at 09:20,
+  down to 25,815 at 09:55, back to 25,939 close (+0.2%). Three real picks, all held 30 minutes, none stopped: 09:35
+  down 25850 PUT 150.15 -> 189.05 (+Rs2,529), 09:55 up 25900 CALL 191.40 -> 199.20 (+Rs507), 10:15 up 25950 CALL 171.55
+  -> 171.80 (+Rs16): +Rs3,052 before charges. The 10:15 lean expected 24.8 points, so the server bought under 25:
+  the owner set AUTO_MIN_SIZE=18 on 15 Dec (confirmed), after the 14 Dec 18-25 tally (nine years: 18-25 lost in 7 of 9 years; live 4 Nov-14 Dec: +Rs222 a pick). Review after 2-3 weeks; back to 25 if the 18-25 picks lose on most days.
