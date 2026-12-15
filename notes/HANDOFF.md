@@ -399,4 +399,4 @@ From 5 Nov (this part of the session):
   down to 25,815 at 09:55, back to 25,939 close (+0.2%). Three real picks, all held 30 minutes, none stopped: 09:35
   down 25850 PUT 150.15 -> 189.05 (+Rs2,529), 09:55 up 25900 CALL 191.40 -> 199.20 (+Rs507), 10:15 up 25950 CALL 171.55
   -> 171.80 (+Rs16): +Rs3,052 before charges. The 10:15 lean expected 24.8 points, so the server bought under 25:
-  the owner's AUTO_MIN_SIZE is apparently 18 now (after the 14 Dec 18-25 tally); not confirmed on the VPS here.
+  the owner set AUTO_MIN_SIZE=18 on 15 Dec (confirmed), after the 14 Dec 18-25 tally (nine years: 18-25 lost in 7 of 9 years; live 4 Nov-14 Dec: +Rs222 a pick). Review after 2-3 weeks; back to 25 if the 18-25 picks lose on most days.
