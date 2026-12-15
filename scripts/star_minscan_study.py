@@ -18,6 +18,16 @@ Pass rule, fixed before the run. "Choose by data" earns its place only if its ou
 beats BOTH fixed 18 and fixed 25 on average AND since 2022. If it does, the value it picks with all the years to date
 (smoothed) is the one to use. If it does not, choosing by data is no better than a fixed value, and the report says
 which fixed value did best out of sample.
+
+RESULT (run 15 Dec 2026 locally on the data branches; walk-forward * leans 2017-01-02 to 2026-12-15; b 0.538,
+a -0.09, premium 0.852%): DOES NOT PASS: choosing the value by data is no better than a fixed value.
+  Walk-forward, out of sample, Rs a lot a day 2019-2026: by data +5.1, fixed 18 -1.6, fixed 25 +48.1; since 2022: by
+    data +8.6, fixed 18 -37.9, fixed 25 +83.7. The data's choice wandered year to year (25, 25, 16, 17, 19, 22, 23,
+    23): the best past value did not stay best.
+  All nine years (smoothed over +-2 points) peak at 24 (+29.6 a day; raw 24 +48.3, 25 +39.0; since 2022 24 +104.9,
+    25 +85.2); 23-26 is the plateau, below 21 and above 28 lose. The 23 live days peak at 18 (+Rs36,902; 17-20 all
+    +Rs29,500-34,200; 24-25 about +Rs15,400; 27 and up about zero or negative).
+  Fixed 25 was the best out of sample; the data's own best over all years is 24, next to it.
 """
 import json
 import os

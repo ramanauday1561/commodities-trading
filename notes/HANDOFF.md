@@ -415,3 +415,6 @@ From 5 Nov (this part of the session):
 - 15 Dec 2026 evening: **study starmin3** (owner: 18, 21 or 25?), with the 2-open-picks limit: nine years rank 25 >
   21 > 18 (Rs a day +39.0 / +21.6 / -2.6), the 23 live days rank 18 > 21 > 25 (+Rs36,902 / +23,010 / +15,405). No value
   passes as best; 21 is the only one positive in both. The owner's choice stays the setting (18 since 15 Dec).
+- 15 Dec 2026 night: **study starminscan** (owner: let the data choose AUTO_MIN_SIZE): every value 12-34, chosen
+  walk-forward. Choosing by data did not beat a fixed value out of sample (+5.1 a day vs fixed 25 +48.1); nine years
+  peak at 24 (23-26), the live weeks at 18. The owner keeps 18 until the 29 Dec review (a scheduled check-in).
