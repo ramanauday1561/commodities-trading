@@ -1,1 +1,1 @@
-{"money":null}
+{"money":null,"preds":[{"at":"2026-12-15T09:25+05:30","time":1797326700,"price":25987.7,"pred":25991.42,"lo":25848.85,"hi":26144.71,"check":"up","check_acc":null,"ai_asked":true,"ai_close":25910.0,"ai_conf":55,"ai_why":"Current price near the day's high and modest positive momentum despite limited news"}],"feed":"kite","candles":[{"time":1797326100,"open":26017.2,"high":26050.2,"low":25974.05,"close":25984.0},{"time":1797326700,"open":25985.45,"high":25989.0,"low":25979.15,"close":25987.7}],"grok_calls":1,"moves":[]}
