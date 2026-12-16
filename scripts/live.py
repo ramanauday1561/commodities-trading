@@ -279,6 +279,10 @@ def close_prompt(card, today_str, moves, morning, news=None):
             "move the way it did today? Use today's news and X posts; say 'no clear news' where unsure." + headlines_text(news))
 
 
+# 16 Dec 2026 (owner): Grok's predictions are off. Its morning read was right on 9 of 20 days (the track record had
+# already retired it) and its close guesses were nearer the close than "the price then" in 51% of 740 runs: no help,
+# and most of the xAI cost. Grok still writes the "why it moved" notes (big moves, the close), information only.
+GROK_PREDICTIONS = False
 AI_RUNS = 40                         # AI close predictions a day (one per 10-minute run, 09:25-15:25)
 
 
@@ -378,7 +382,7 @@ def main(data_dir, store_dir, mode, now=None, get_bars=bars5):
     hm = (now.hour, now.minute)
 
     gone = (track_record(store_dir) or {}).get("retired") or {}
-    if mode == "morning" and (8, 40) <= hm < OPEN and not st.get("morning") and not gone.get("morning"):
+    if mode == "morning" and GROK_PREDICTIONS and (8, 40) <= hm < OPEN and not st.get("morning") and not gone.get("morning"):
         r = grok.json_from(budget.ask(morning_prompt(today, _load(os.path.join(data_dir, "news-nifty.json")),
                                                      (today.get("record") or {}).get("recent"))))
         if r and isinstance(r.get("score"), (int, float)):
@@ -406,8 +410,8 @@ def main(data_dir, store_dir, mode, now=None, get_bars=bars5):
                 st["paused_from"] = min(paused).astimezone(IST).strftime("%H:%M")
             last = (st.get("preds") or [None])[-1]
             asked = sum(1 for p in st.get("preds", []) if p.get("ai_asked"))
-            if (last and last["at"][:16] == now.isoformat(timespec="minutes")[:16] and asked < AI_RUNS and prev_close
-                    and not gone.get("ai")):
+            if (GROK_PREDICTIONS and last and last["at"][:16] == now.isoformat(timespec="minutes")[:16] and asked < AI_RUNS
+                    and prev_close and not gone.get("ai")):
                 last["ai_asked"] = True                     # the AI's own prediction of the close, beside our model's
                 rc = (pre.get("recorded") or {}).get("close") or {}
                 call = f"close {rc.get('direction')} ({rc.get('pred_pct')}%)" if rc else None

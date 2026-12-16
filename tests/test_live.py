@@ -201,6 +201,18 @@ class Main(unittest.TestCase):
                             get_bars=lambda: bars(closes or [22760.0, 22750.0]))
         return out, a, n
 
+    def test_grok_predictions_are_off(self):
+        """16 Dec 2026 (owner): no morning read and no AI close guess; the "why it moved" notes stay."""
+        self.assertFalse(live.GROK_PREDICTIONS)
+        out, a, _ = self.run_at("morning", 8, 50, grok_answer='{"score": 1, "reasons": ["x"]}')
+        self.assertIsNone(out["morning"])
+        a.assert_not_called()
+        closes = [22760.0] * 6 + [22740.0, 22700.0, 22660.0, 22650.0]
+        out, a, n = self.run_at("run", 10, 5, closes, grok_answer='{"close": 22735}')
+        self.assertNotIn("ai_close", out["preds"][-1])
+        self.assertIn("Why (Grok): ", n.call_args.args[0]["body"])                   # the move note is still asked
+
+    @mock.patch.object(live, "GROK_PREDICTIONS", True)
     def test_morning_read_once(self):
         ans = '{"score": -1, "reasons": ["Infosys fell", "oil up", "weak Asia"], "big_event": false, "event": ""}'
         out, a, _ = self.run_at("morning", 8, 50, grok_answer=ans)
@@ -227,6 +239,7 @@ class Main(unittest.TestCase):
         n.assert_not_called()
         self.assertFalse(any("moved" in c.args[0] for c in a.call_args_list))      # no note asked for an old move
 
+    @mock.patch.object(live, "GROK_PREDICTIONS", True)
     def test_the_ai_predicts_the_close_beside_our_model(self):
         closes = [22760.0] * 6 + [22740.0, 22720.0]
         ans = '{"close": 22735, "direction": "down", "confidence": 60, "why": "Slipping with banks."}'
