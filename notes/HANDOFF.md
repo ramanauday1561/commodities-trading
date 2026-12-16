@@ -422,3 +422,6 @@ From 5 Nov (this part of the session):
   One real pick: 09:45 up (25.9 points), 22 Dec 25850 CALL 153.65 -> 151.35 after 30 minutes (-Rs150 before charges).
   It bet against a falling start (er 0.50, NIFTY -0.20% since the open, 30 minutes in): AUTO_TREND_SKIP (off) would
   have skipped it. No * lean in the 18-25 band before 15:00, so the switch to AUTO_MIN_SIZE=18 changed nothing today.
+- 16 Dec 2026 evening: the owner turned on **AUTO_TREND_SKIP=1** (confirmed: AUTO_STAR=1, AUTO_STRIKE=otm2,
+  AUTO_MIN_SIZE=18, AUTO_TREND_SKIP=1). A scheduled check-in on 29 Dec, 17:00 IST reviews both the 18 minimum and the
+  trend switch on 16-29 Dec.
