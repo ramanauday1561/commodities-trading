@@ -422,3 +422,7 @@ From 5 Nov (this part of the session):
   One real pick: 09:45 up (25.9 points), 22 Dec 25850 CALL 153.65 -> 151.35 after 30 minutes (-Rs150 before charges).
   It bet against a falling start (er 0.50, NIFTY -0.20% since the open, 30 minutes in): AUTO_TREND_SKIP (off) would
   have skipped it. No * lean in the 18-25 band before 15:00, so the switch to AUTO_MIN_SIZE=18 changed nothing today.
+- 16 Dec 2026 (evening, owner: "turn off Grok predictions and backtest RBI days"): Grok's morning read and its close
+  guesses are off (`live.GROK_PREDICTIONS = False`, PR #170; it was right 9 of 20 mornings and 51% of 740 close runs);
+  its "why it moved" notes stay. Study starrbi (RBI decision days, dates read from rbi.org.in): * picks did better on
+  RBI days (+Rs133 a pick, 97 picks, 2021-2026) than on other days (-Rs16); skipping them does not pass. No change.

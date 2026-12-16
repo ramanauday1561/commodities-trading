@@ -474,3 +474,8 @@ Experiment mode "starminscan" (15 Dec 2026, star_minscan_study.py, asked by the 
 every AUTO_MIN_SIZE from 12 to 34, with 2 open picks; the value chosen walk-forward (best on earlier years, smoothed
 +-2). Out of sample 2019-2026, Rs a lot a day: choosing by data +5.1, fixed 18 -1.6, fixed 25 +48.1 (since 2022: +8.6,
 -37.9, +83.7). DOES NOT PASS. All nine years peak at 24 (23-26 plateau); the 23 live days peak at 18.
+
+Experiment mode "starrbi" (16 Dec 2026, star_rbi_study.py, asked by the owner): no * pick on an RBI policy decision
+day (DAY), around the 10:00 statement (ANNOUNCE, 09:55-10:45 leans) or in the morning to 10:45 (MORNING), against the
+server's rule with 18+ points. 2021-2026, 37 decision days (official dates from rbi.org.in): the * picks made +Rs133 a
+pick there (97 picks) vs -Rs16 on other days. Skipping would have cost money in 4 of 6 years. NONE PASSES.
