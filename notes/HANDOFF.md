@@ -412,3 +412,13 @@ From 5 Nov (this part of the session):
   down 25850 PUT 150.15 -> 189.05 (+Rs2,529), 09:55 up 25900 CALL 191.40 -> 199.20 (+Rs507), 10:15 up 25950 CALL 171.55
   -> 171.80 (+Rs16): +Rs3,052 before charges. The 10:15 lean expected 24.8 points, so the server bought under 25:
   the owner set AUTO_MIN_SIZE=18 on 15 Dec (confirmed), after the 14 Dec 18-25 tally (nine years: 18-25 lost in 7 of 9 years; live 4 Nov-14 Dec: +Rs222 a pick). Review after 2-3 weeks; back to 25 if the 18-25 picks lose on most days.
+- 15 Dec 2026 evening: **study starmin3** (owner: 18, 21 or 25?), with the 2-open-picks limit: nine years rank 25 >
+  21 > 18 (Rs a day +39.0 / +21.6 / -2.6), the 23 live days rank 18 > 21 > 25 (+Rs36,902 / +23,010 / +15,405). No value
+  passes as best; 21 is the only one positive in both. The owner's choice stays the setting (18 since 15 Dec).
+- 15 Dec 2026 night: **study starminscan** (owner: let the data choose AUTO_MIN_SIZE): every value 12-34, chosen
+  walk-forward. Choosing by data did not beat a fixed value out of sample (+5.1 a day vs fixed 25 +48.1); nine years
+  peak at 24 (23-26), the live weeks at 18. The owner keeps 18 until the 29 Dec review (a scheduled check-in).
+- 16 Dec 2026: NIFTY 25,791 open (the day's high came at 09:15, 25,880), down all day to 25,652 at the close (-1.1%).
+  One real pick: 09:45 up (25.9 points), 22 Dec 25850 CALL 153.65 -> 151.35 after 30 minutes (-Rs150 before charges).
+  It bet against a falling start (er 0.50, NIFTY -0.20% since the open, 30 minutes in): AUTO_TREND_SKIP (off) would
+  have skipped it. No * lean in the 18-25 band before 15:00, so the switch to AUTO_MIN_SIZE=18 changed nothing today.

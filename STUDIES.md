@@ -464,3 +464,13 @@ Experiment mode "starfed" (9 Dec 2026, star_fed_study.py, asked by the owner bef
 decision): no * pick on the session after a Fed decision (DAY) or in its first hour (MORNING). 2021-2026, 47 such
 sessions: the server's * picks made -Rs65 a pick there (41 picks) vs +Rs53 on other days; the first hour -Rs521 a pick
 but only 8 picks. Better on average, but in only 3 of 6 years (2026's post-Fed picks made +Rs7,405). NEITHER PASSES.
+
+Experiment mode "starmin3" (15 Dec 2026, star_min3_study.py, asked by the owner after switching AUTO_MIN_SIZE to 18):
+18 vs 21 vs 25 with the server's limit of 2 open picks. Nine years, Rs a lot a day: 18 -2.6, 21 +21.6, 25 +39.0 (18
+worst in 7 of 9 years; 25 vs 21 not steady, 5 of 8). Real candles, 23 days: 18 +Rs36,902, 21 +Rs23,010, 25 +Rs15,405.
+NO VALUE IS CLEARLY BEST: the layers rank them in opposite order; 21 is the only value positive in both.
+
+Experiment mode "starminscan" (15 Dec 2026, star_minscan_study.py, asked by the owner: "can the data give the value?"):
+every AUTO_MIN_SIZE from 12 to 34, with 2 open picks; the value chosen walk-forward (best on earlier years, smoothed
++-2). Out of sample 2019-2026, Rs a lot a day: choosing by data +5.1, fixed 18 -1.6, fixed 25 +48.1 (since 2022: +8.6,
+-37.9, +83.7). DOES NOT PASS. All nine years peak at 24 (23-26 plateau); the 23 live days peak at 18.
