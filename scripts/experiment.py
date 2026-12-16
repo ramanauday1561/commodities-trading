@@ -211,6 +211,7 @@ STUDIES = {
     "orb": ("orb_study", "main"),
     "starmin": ("star_min_study", "main"),
     "starfed": ("star_fed_study", "main"),
+    "starrbi": ("star_rbi_study", "main"),
     "starmin3": ("star_min3_study", "main"),
     "starminscan": ("star_minscan_study", "main"),
     "starhold": ("star_hold_study", "main"),
