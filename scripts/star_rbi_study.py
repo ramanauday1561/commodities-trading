@@ -18,6 +18,15 @@ option candles (4 Nov 2026 on) hold one RBI day (4 Dec 2026), too few for a real
 Pass rule, fixed before the run (as starfed). A variant passes only if, over 2021-2026, (1) the picks it skips lose
 money on average after costs, and (2) the rule with the skip earns more Rs a lot a DAY than the server's rule on average,
 since 2022, and in at least 4 of the 6 years. A pass goes to the owner as an optional switch; nothing changes otherwise.
+RESULT (run 16 Dec 2026 locally on the data branches; 37 RBI decision days, 2021-01-01 to 2026-12-16; b 0.537,
+a -0.09, premium 0.845%): NO VARIANT PASSES. RBI days were BETTER than other days, not worse.
+  Server rule (18+ points), 2021-2026: 4,590 picks, -Rs13 a pick; on RBI days 97 picks, +Rs133 a pick (49 won); on
+  other days -Rs16.
+  DAY (skip the whole day): would skip +Rs12,893 of picks; Rs a day -8.8 worse, -12.3 since 2022, better in 2 of 6 years
+    (by year the skipped picks made: 2021 -2,154, 2022 +2,901, 2023 +867, 2024 +5,641, 2025 -241, 2026 +5,877).
+  ANNOUNCE (09:55-10:45): skips 10 picks, +Rs495 a pick; -3.4 a day, better in 2 of 6 years.
+  MORNING (09:25-10:45): skips 20 picks, +Rs297 a pick; -4.0 a day, better in 2 of 6 years.
+  Standing aside on RBI days would have cost money. The server is unchanged.
 """
 import json
 import os
