@@ -47,6 +47,8 @@
   <div id="vs"></div>
   <div id="parts"></div>
   <div id="days"></div>
+  <div id="exec"></div>
+  <div id="shadow"></div>
   <p class="note">Real money, from Kite through your order server. Charges are Kite's own calculation (brokerage, STT, exchange and
     SEBI fees, stamp duty, GST). The server keeps one line of totals a day; nothing goes into the app's repository.</p>
 </main>
@@ -118,6 +120,8 @@ async function vsBacktest() {
     const [r, t] = await Promise.all([fetch(srv.replace(/\/+$/, '') + '/api/state', { cache: 'no-store', headers: { Authorization: 'Bearer ' + code } }), UI.starDays()]);
     const st = r.ok ? await r.json() : null;
     if (!st) return;
+    $('exec').innerHTML = execSec(st.execution);
+    shadowSec(st.settings).then(h => { $('shadow').innerHTML = h; }).catch(() => {});
     if (!t) { $('vs').innerHTML = skippedNote(st.auto_skipped || []); return; }
     const picks = (st.trades || []).filter(x => x.auto && !x.practice && x.status !== 'not entered');
     const val = x => x.net != null ? x.net : x.pnl != null ? x.pnl - (x.charges_est || 0) : 0;
@@ -126,6 +130,54 @@ async function vsBacktest() {
       + UI.sec('vs', 'chart', 'Today vs the backtest', 'Your ★ picks against nine years of the same rule',
       picks.length ? `<span class="${cls(net)}">${rs(net)}</span>` : '', UI.dayVsBacktest(picks.length, net, t, open));
   } catch (e) { /* the rest of the page stands without it */ }
+}
+
+// 17 Dec 2026 (owner: "layer 1", learn from every trade what is not luck): how the automatic picks were carried out,
+// from the order server's execution log (the last 20 trading days)
+const rsi = x => `${x > 0 ? '+' : x < 0 ? '−' : ''}₹${Math.abs(Math.round(x)).toLocaleString('en-IN')}`;
+function execSec(x) {
+  if (!x || !(x.picks || x.refused)) return '';
+  const a = x.alert_at || {}, { tile } = UI;
+  const over = (v, lim) => v != null && lim != null && v > lim ? 'down' : '';
+  const secs = v => v == null ? '–' : `${Math.round(v)} s`;
+  const rows = (x.last || []).slice().reverse().map(r => r.refused
+    ? `<tr><td class="k-t1">${day(r.d)} ${r.at} ${r.side === 'up' ? '↑' : '↓'}</td><td colspan="3" class="m">${String(r.refused).replace(/[&<>]/g, '')}</td></tr>`
+    : `<tr><td class="k-t1">${day(r.d)} ${r.at} ${r.side === 'up' ? '↑' : '↓'}</td><td class="n ${over(r.delay_s, a.delay_s)}">${secs(r.delay_s)}</td>
+       <td class="n ${over(r.fill_s, a.fill_s)}">${secs(r.fill_s)}</td><td class="n ${over(r.slip_rs, a.slip_rs)}">${rsi(-r.slip_rs)}</td></tr>`).join('');
+  return UI.sec('exec', 'clock', 'How the picks were carried out', `last ${x.days} trading day${x.days === 1 ? '' : 's'} · ${x.picks} pick${x.picks === 1 ? '' : 's'}`,
+    x.slip_rs != null ? `<span class="${over(x.slip_rs, a.slip_rs)}">${rsi(-x.slip_rs)} a pick</span>` : '',
+    `<div class="k-tiles k-two">${tile(secs(x.delay_s), 'from the lean to the order', over(x.delay_s, a.delay_s))}${tile(secs(x.fill_s), 'for Kite to fill it', over(x.fill_s, a.fill_s))}
+       ${tile(x.slip_rs == null ? '–' : rsi(-x.slip_rs), 'lost to the spread a pick', over(x.slip_rs, a.slip_rs))}${tile(String(x.refused), 'not bought (Kite said no)', x.refused ? 'down' : '')}</div>
+     ${rows ? `<table class="k-tbl"><tr><th>Pick</th><th class="n">To order</th><th class="n">To fill</th><th class="n">Spread</th></tr>${rows}</table>` : ''}
+     <div class="note">The spread is what each pick paid over the middle of the buying and selling prices, in and out (for a stop-out, how far under the stop it sold). Your phone gets an alert when a pick is over ${a.delay_s} s late, takes over ${a.fill_s} s to fill, loses over ₹${a.slip_rs} to the spread, or Kite refuses it. Unlike a pick's profit, these numbers are mostly not luck, so a few picks are enough to show a problem.</div>`);
+}
+
+// 17 Dec 2026 (owner: "layer 2"): the shadow book (scripts/shadow.py, shadow-nifty.json): the same ★ leans on Kite's
+// real option prices under your settings and with one setting changed at a time. Information only.
+async function shadowSec(set) {
+  const b = await siteJSON('shadow-nifty.json');
+  if (!b || !b.settings || !b.trading_days) return '';
+  const near = (v, opts) => opts.reduce((x, y) => Math.abs(y - v) < Math.abs(x - v) ? y : x);
+  const cur = { m: near(Number(set ? set.min_size : 18) || 18, [18, 21, 25]), tr: set && set.trend_skip ? 1 : 0,
+                o: near(Number(set ? set.strike : 2), [0, 1, 2]), s: near(Math.round(100 * Number(set ? set.stop : 0.1)), [10, 15]) };
+  const k = c => `${c.m}|${c.tr}|${c.o}|${c.s}`, strike = o => ['at the money', 'one strike out', 'two strikes out'][o];
+  const rows = [{ t: 'Your settings', c: cur }];
+  [18, 21, 25].filter(m => m !== cur.m).forEach(m => rows.push({ t: `Minimum ${m} points`, c: { ...cur, m } }));
+  rows.push({ t: cur.tr ? 'Trend switch off' : 'Trend switch on', c: { ...cur, tr: 1 - cur.tr } });
+  [0, 1, 2].filter(o => o !== cur.o).forEach(o => rows.push({ t: strike(o)[0].toUpperCase() + strike(o).slice(1), c: { ...cur, o } }));
+  rows.push({ t: `Stop ${cur.s === 10 ? 15 : 10}%`, c: { ...cur, s: cur.s === 10 ? 15 : 10 } });
+  const days = Object.keys((b.settings[k(cur)] || {}).days || {}).sort(), last10 = days.slice(-10);
+  const val = r => { const x = b.settings[k(r.c)] || { picks: 0, rs: 0, won: 0, days: {} };
+    return { ...x, l10: last10.reduce((a, d) => a + (x.days[d] || 0), 0) }; };
+  const vs = rows.map(r => ({ ...r, v: val(r) })), best = Math.max(...vs.map(r => r.v.rs)), mine = vs[0].v;
+  const body = vs.map((r, i) => `<tr><td class="k-t1">${i ? r.t : '<b>' + r.t + '</b>'}${r.v.rs === best ? ' ★' : ''}</td><td class="n m">${r.v.picks}</td>
+      <td class="n"><b class="${cls(r.v.rs)}">${rsi(r.v.rs)}</b></td><td class="n ${cls(r.v.l10)}">${rsi(r.v.l10)}</td></tr>`).join('');
+  return UI.sec('shadow', 'layers', 'Other settings', `same ★ leans, real option prices · ${b.trading_days} days since ${day(b.from)}`,
+    `<span class="${cls(mine.rs)}">${rsi(mine.rs)}</span>`,
+    `<div class="note" style="margin:0 0 8px">Yours: minimum ${cur.m} points, trend switch ${cur.tr ? 'on' : 'off'}, ${strike(cur.o)}, stop ${cur.s}%.
+       Each other line changes one setting.${set && Number(set.min_size) !== cur.m ? ` (Your minimum ${set.min_size} is shown as ${cur.m}.)` : ''}</div>
+     <table class="k-tbl"><tr><th>Setting</th><th class="n">Picks</th><th class="n">Total</th><th class="n">Last 10 d</th></tr>${body}</table>
+     <div class="note">Worked out from Kite's 5-minute option candles after ₹${b.costs_rs} of charges a pick, at most ${b.max_open} picks open at once. Real fills, the spread, refusals and the money limits are not in it, so your real days (above) differ. ★ marks the best total. One pick swings about ±₹1,600, so a few weeks cannot prove a setting: a change still needs the nine-year backtest and your OK. Updated ${(b.made || '').slice(11, 16)} IST.</div>`);
 }
 
 // ★ leans the server did not buy today (23 Nov 2026, owner: the page showed 0 picks on a day of ten * leans, each
