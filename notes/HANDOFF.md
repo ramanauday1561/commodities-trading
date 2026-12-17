@@ -436,3 +436,9 @@ From 5 Nov (this part of the session):
   18/21/25, trend switch, atm/otm1/otm2, stop 10/15%). Money shows both ("How the picks were carried out", "Other
   settings": yours and one change at a time). Information only: a setting change still needs the backtest and the owner.
   First run, 28 days to 16 Dec: the owner's settings +Rs47,061 (94 picks), at the money +Rs57,823, minimum 25 +Rs31,225.
+- 17 Dec 2026: NIFTY opened 25,596 (gap down from 25,652), fell to 25,456 by 09:45, rallied to 25,669 by 14:05, closed
+  25,631 (-0.1%). One * lean all day: 09:35 up (36.3 points, against the falling start but at k=1, before the trend
+  switch applies): on Kite's candles about +Rs940 two strikes out after charges (Kite connector signed out, real fill
+  not checked here). Plain leans right on only 13 of 35 candles, the weakest in two weeks. Stars have been rare in
+  December (1-8 a day vs 4-21 in November): calmer days give fewer top-20% calls, not a fault. No change. The first
+  shadow-nifty.json was wiped by the forecast job's squash; republished, and that job now keeps it (this PR).
