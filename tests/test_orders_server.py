@@ -491,6 +491,59 @@ class AutoStar(unittest.TestCase):
         self.assertFalse(f({"lean": "down", "er": 0.9, "since_open": 0.5, "k": 1}))    # under 30 minutes in
         self.assertFalse(f({"lean": "down"}))                                          # no trend fields: never skipped
 
+    def test_execution_log_for_each_automatic_pick(self):
+        """17 Dec 2026 (layer 1): how each automatic pick was carried out, kept across days, with a phone alert when
+        it goes past EXEC_ALERT."""
+        sent = []
+        self.e.notify = sent.append
+        self.c.dt = self.c.dt.replace(minute=5, second=20)                     # 20 s after the 10:05 candle started
+        doc = {**self.doc, "leans": [{**self.doc["leans"][2], "made": "10:05"}]}
+        osv.Auto(self.e, fetch=lambda: doc, clock=self.c.clock).tick()
+        t = self.e.state["trades"][0]
+        self.assertEqual((t["exec"]["mid_in"], t["exec"]["delay_s"]), (80.0, 20))
+        self.c.t += 6
+        self.k.fill(t["entry_id"], 80.5)                                      # bought at the ask: Rs0.50 x 65 over the middle
+        self.e.tick()
+        self.assertEqual((t["exec"]["fill_s"], t["exec"]["slip_in"]), (6, 32.5))
+        self.k.prices["NIFTY26N0924500PE"] = (90.0, 89.0, 91.0)
+        self.c.dt = self.c.dt.replace(minute=36)                               # past the exit time
+        self.e.tick()
+        self.assertEqual(t["status"], "exiting")
+        self.k.fill(t["exit_id"], 88.0)                                       # Rs2 under the middle of 89 / 91
+        self.e.tick()
+        rec = self.e.state["exec_log"][-1]
+        self.assertEqual((rec["at"], rec["side"], rec["slip_out"], rec["slip_rs"]), ("10:05", "down", 130.0, 162.5))
+        self.assertEqual(sent, [])                                             # under every alert level
+        ex = self.e.view()["execution"]
+        self.assertEqual((ex["picks"], ex["refused"], ex["slip_rs"], ex["delay_s"]), (1, 0, 162.5, 20.0))
+        self.assertEqual(self.e.view()["settings"]["stop"], osv.AUTO_STOP)
+        self.c.dt = self.c.dt.replace(day=9)                                   # Monday: the log stays
+        self.e._new_day()
+        self.assertEqual(len(self.e.state["exec_log"]), 1)
+
+    def test_execution_alerts(self):
+        sent = []
+        self.e.notify = sent.append
+        self.c.dt = self.c.dt.replace(minute=7)                                # 2 minutes after the candle: slow
+        doc = {**self.doc, "leans": [{**self.doc["leans"][2], "made": "10:05"}]}
+        osv.Auto(self.e, fetch=lambda: doc, clock=self.c.clock).tick()
+        t = self.e.state["trades"][0]
+        self.k.fill(t["entry_id"], 80.5)
+        self.e.tick()
+        self.k.book[t["sl_id"]].update(status="COMPLETE", filled_quantity=65, average_price=65.0)   # 7.4 under the trigger
+        self.e.tick()
+        self.assertEqual(t["why"], "stopped out")
+        self.assertEqual(len(sent), 1)
+        self.assertIn("120 s from the lean to the order", sent[0])
+        self.assertIn("lost to the spread", sent[0])
+        osv.Auto(self.e, fetch=lambda: {**self.doc, "leans": [{**self.doc["leans"][2], "at": "10:15", "made": "10:07"}]},
+                 clock=self.c.clock).tick()
+        t2 = self.e.state["trades"][1]
+        self.k.book[t2["entry_id"]].update(status="REJECTED", status_message="Insufficient funds.")
+        self.e.tick()
+        self.assertIn("not bought: Kite rejected the order: Insufficient funds.", sent[-1])
+        self.assertEqual(self.e.view()["execution"]["refused"], 1)
+
     def test_auto_strike_buys_one_strike_out_of_the_money(self):
         self.e.auto_strike = 1                                                 # AUTO_STRIKE=otm1: a PUT 50 points lower
         self.k.prices["NIFTY26N0924450PE"] = (60.0, 59.5, 60.5)
