@@ -55,6 +55,10 @@ LEANS_URL = "https://api.github.com/repos/ramanauday1561/commodities-trading/con
 # every 20 seconds was refused from 12:2x on and the 12:35 and 12:45 stars were missed; every 75 s is 48 an hour
 AUTO_EVERY, AUTO_MAX_AGE, AUTO_STOP, AUTO_HOLD = 75, 180, 0.10, 30   # poll s; a lean older than this is skipped; stop; minutes
 FALLBACK_CHARGES_LOT = 120      # Rs a lot for a round trip when Kite's charges API cannot be reached (option_study.py)
+# 17 Dec 2026 (owner: "layer 1", learn from every trade what is not luck): how each automatic pick was carried out.
+# Kept for the last EXEC_KEEP picks (state "exec_log", across days); a pick past one of these sends a phone alert.
+EXEC_KEEP = 200
+EXEC_ALERT = {"delay_s": 90, "fill_s": 45, "slip_rs": 300}   # s from the lean's candle to the order; s to fill; Rs lost to the spread
 
 
 def up(x):
@@ -171,6 +175,7 @@ class Engine:
         self.auto_strike = 0                    # strikes out of the money for automatic picks (AUTO_STRIKE, 17 Nov 2026)
         self.auto_min_size = 0.0                # only * leans whose expected move is this many points or more (AUTO_MIN_SIZE)
         self.auto_trend_skip = False            # skip * leans against a trending day (AUTO_TREND_SKIP, 1 Dec 2026)
+        self.notify = None                      # a phone alert (text) -> None; main() sets it when NTFY_TOPIC is set
         self.state = {"day": None, "locked": None, "trades": []}
         try:
             self.state.update(json.load(open(state_path)))
@@ -185,7 +190,8 @@ class Engine:
             for t in self.state["trades"]:                    # MIS: Zerodha squared off anything left yesterday
                 if t["status"] in ("entering", "open", "exiting"):
                     print(f"pick {t['id']} was still {t['status']} at the end of {self.state.get('day')}: check Kite", flush=True)
-            self.state = {"day": today, "locked": None, "trades": [], "app": self.state.get("app")}
+            self.state = {"day": today, "locked": None, "trades": [], "app": self.state.get("app"),
+                          "exec_log": self.state.get("exec_log", [])}
             self.save()
 
     # ------------------------------------------------------------------ this app's own money (APP_CAPITAL)
@@ -332,10 +338,11 @@ class Engine:
                         and float(r["strike"]) == k), None)
             if not sym:
                 raise ValueError(f"no {k} {typ} for {exps[0]}")
-            ltp, _, ask = best(self.kite.quote([f"NFO:{sym}"]).get(f"NFO:{sym}", {}))
+            ltp, bid, ask = best(self.kite.quote([f"NFO:{sym}"]).get(f"NFO:{sym}", {}))
             ref = ask or ltp
             if not ref:
                 raise ValueError(f"no price for {sym}")
+            sent = self.clock()
             out = min((self.now() + timedelta(minutes=AUTO_HOLD)).strftime("%H:%M"), LAST_EXIT_T)
             if self.auto_mode == "practice":
                 return self._practice(sym, ref, ltp, down(ref * (1 - AUTO_STOP)), out, lean)
@@ -343,6 +350,8 @@ class Engine:
             t = next(x for x in self.state["trades"] if x["id"] == tid)
             t["auto"] = f"\u2605 {lean['at']} {lean['lean']}"
             t["lean_info"] = lean_info(lean)
+            t["exec"] = {"lean_at": lean["at"], "sent": sent, "mid_in": round((bid + ask) / 2, 2) if bid and ask else ref,
+                         "delay_s": self._since_candle(lean["at"])}
             self.log(t, f"placed by itself for the \u2605 lean {lean['at']} {lean['lean']} ({lean_text(lean)})")
             self.save()
             return tid
@@ -384,6 +393,8 @@ class Engine:
             self.state.setdefault("auto_skipped", []).append(
                 {"at": lean["at"], "lean": lean["lean"], "size": lean.get("size"), "kind": kind, "why": why,
                  "when": self.now().isoformat(timespec="seconds")})
+            if kind == "refused" and "Kite" in why:                  # the broker said no: an execution problem
+                self._exec_add({"d": self.state["day"], "at": lean["at"], "side": lean["lean"], "refused": why})
             self.save()
 
     def view(self):
@@ -393,7 +404,9 @@ class Engine:
             return {"day": self.state["day"], "now": self.now().isoformat(timespec="seconds"), "kite": bool(self.kite),
                     "locked": self.state["locked"], "limits": self.limits, "auto": self.auto_mode, "day_pnl": round(open_loss, 2),
                     "practice_pnl": round(practice, 2), "app_money": self._app_money(),
-                    "auto_skipped": self.state.get("auto_skipped", []),
+                    "auto_skipped": self.state.get("auto_skipped", []), "execution": self.exec_summary(),
+                    "settings": {"min_size": self.auto_min_size, "strike": self.auto_strike,
+                                 "trend_skip": self.auto_trend_skip, "stop": AUTO_STOP, "max_open": self.limits["max_open"]},
                     "trades": [{k: v for k, v in t.items() if k not in ("entry_id", "sl_id", "exit_id")} for t in self.state["trades"]]}
 
     def add(self, req):
@@ -507,11 +520,13 @@ class Engine:
         if st == "COMPLETE":
             t["filled"], t["avg_in"] = int(o["filled_quantity"]), float(o["average_price"])
             self.log(t, f"bought {t['filled']} at {t['avg_in']}")
+            self._exec_in(t)
             return self._protect(t)
         if st in ("REJECTED", "CANCELLED"):
             filled = int(o.get("filled_quantity") or 0)
             if filled:                                              # part filled, rest cancelled: keep what we have
                 t["filled"], t["avg_in"] = filled, float(o["average_price"])
+                self._exec_in(t)
                 return self._protect(t)
             t["status"], t["why"] = "not entered", o.get("status_message") or st.lower()
             if t.get("auto"):                                       # 25 Nov 2026: Kite refused three * picks for margin
@@ -525,6 +540,9 @@ class Engine:
             if t["tries"] >= ENTRY_TRIES:
                 self._cancel_entry(t)
                 t["status"], t["why"] = "not entered", "not filled after re-pricing; cancelled"
+                if t.get("exec"):
+                    _, at, side = (t["auto"].split() + ["", "", ""])[:3]
+                    self._exec_add({"d": self.state["day"], "at": at, "side": side, "refused": t["why"]})
                 return
             t["tries"] += 1
             t["entry_price"], t["since"] = up((ask or ltp) * 1.01), self.clock()
@@ -582,6 +600,7 @@ class Engine:
                 t["status"] = "not entered"
                 return self.log(t, f"entry cancelled: {why}")
             t["filled"], t["avg_in"] = filled, float(o["average_price"])
+            self._exec_in(t)
         elif t["status"] != "open":
             return
         if t.get("sl_id"):
@@ -592,7 +611,9 @@ class Engine:
                 if o.get("status") == "COMPLETE":
                     return self._closed(t, float(o["average_price"]), "stopped out")
         q = self.kite.quote([f"NFO:{t['symbol']}"]).get(f"NFO:{t['symbol']}", {})
-        ltp, bid, _ = best(q)
+        ltp, bid, ask = best(q)
+        if t.get("exec") is not None:
+            t["exec"]["mid_out"] = round((bid + ask) / 2, 2) if bid and ask else (ltp or t["avg_in"])
         self._sell(t, ltp, bid)
         self.log(t, f"selling: {why}")
 
@@ -619,6 +640,73 @@ class Engine:
             day = a.setdefault("days", {}).setdefault(self.state["day"], {"net": 0.0, "picks": 0})
             day["net"], day["picks"] = round(day["net"] + t["net"], 2), day["picks"] + 1
         self.log(t, f"sold {t['filled']} at {avg_out}: {why}; charges Rs{c['total']:.2f}")
+        if t.get("exec") is not None and not t.get("practice"):
+            self._exec_out(t, avg_out, why)
+
+    # ------------------------------------------------------------------ how each automatic pick was carried out
+    def _since_candle(self, at):
+        """Seconds from the start of the lean's 10-minute candle to now (the lean is made 15 s after it starts)."""
+        try:
+            hh, mm = (int(x) for x in at.split(":"))
+        except (AttributeError, ValueError):
+            return None
+        now = self.now()
+        return max(0, round((now - now.replace(hour=hh, minute=mm, second=0, microsecond=0)).total_seconds()))
+
+    def _exec_in(self, t):
+        x = t.get("exec")
+        if x is None:
+            return
+        x["fill_s"] = round(self.clock() - x["sent"])
+        x["slip_in"] = round((t["avg_in"] - x["mid_in"]) * t["filled"], 2)     # Rs paid over the middle of bid and ask
+        x["tries"] = t.get("tries", 0)
+
+    def _exec_out(self, t, avg_out, why):
+        x = t["exec"]
+        ref = down(t["stop"]) if why == "stopped out" else x.get("mid_out", avg_out)  # the stop's trigger, or the middle price
+        slip_out = round((ref - avg_out) * t["filled"], 2)
+        _, at, side = (t["auto"].split() + ["", "", ""])[:3]
+        rec = {"d": self.state["day"], "at": at, "side": side, "delay_s": x.get("delay_s"), "fill_s": x.get("fill_s"),
+               "tries": x.get("tries", 0), "slip_in": x.get("slip_in", 0.0), "slip_out": slip_out,
+               "slip_rs": round(x.get("slip_in", 0.0) + slip_out, 2), "exit": why, "net": t.get("net")}
+        self._exec_add(rec)
+        bad = [f"{rec['delay_s']} s from the lean to the order" if (rec["delay_s"] or 0) > EXEC_ALERT["delay_s"] else "",
+               f"{rec['fill_s']} s to fill" if (rec["fill_s"] or 0) > EXEC_ALERT["fill_s"] else "",
+               f"Rs{rec['slip_rs']:,.0f} lost to the spread" if rec["slip_rs"] > EXEC_ALERT["slip_rs"] else ""]
+        bad = [b for b in bad if b]
+        if bad:
+            self._alert(f"\u2605 {at} {side}: " + "; ".join(bad))
+
+    def _exec_add(self, rec):
+        log = self.state.setdefault("exec_log", [])
+        log.append(rec)
+        del log[:-EXEC_KEEP]
+        if rec.get("refused"):
+            self._alert(f"\u2605 {rec['at']} {rec['side']} not bought: {rec['refused']}")
+
+    def _alert(self, text):
+        print(f"execution: {text}", flush=True)
+        if self.notify:                       # in the background: the 2-second loop (stops, exits) never waits on it
+            threading.Thread(target=self._send, args=(text,), daemon=True).start()
+
+    def _send(self, text):
+        try:
+            self.notify(text)
+        except Exception as e:                                          # an alert never stops trading
+            print(f"alert: {type(e).__name__}", flush=True)
+
+    def exec_summary(self, days=20):
+        """The last `days` trading days of automatic picks: how fast and how close to the middle price they traded."""
+        log = self.state.get("exec_log", [])
+        ds = sorted({r["d"] for r in log})[-days:]
+        rows = [r for r in log if r["d"] in ds]
+        done = [r for r in rows if "slip_rs" in r]
+        def avg(k):
+            v = [r[k] for r in done if r.get(k) is not None]
+            return round(sum(v) / len(v), 1) if v else None
+        return {"days": len(ds), "picks": len(done), "refused": len(rows) - len(done), "delay_s": avg("delay_s"),
+                "fill_s": avg("fill_s"), "slip_rs": avg("slip_rs"), "slip_total": round(sum(r["slip_rs"] for r in done), 2),
+                "alert_at": EXEC_ALERT, "last": rows[-10:]}
 
     def _pnl(self, t):
         """Rupees after charges (the daily loss limit counts them): closed at the sale price less Kite's charges, open at
@@ -1075,6 +1163,10 @@ def main():
     except ValueError:
         engine.auto_min_size = 0.0
     engine.auto_trend_skip = os.environ.get("AUTO_TREND_SKIP", "0").strip() == "1"
+    topic = os.environ.get("NTFY_TOPIC", "").strip()                   # /etc/nifty-market.env; never printed
+    if topic:
+        engine.notify = lambda text: urllib.request.urlopen(urllib.request.Request(
+            f"https://ntfy.sh/{topic}", data=text.encode(), headers={"Title": "Order server", "Tags": "warning"}), timeout=10).read()
     auto = None
     if engine.auto_mode:
         local = None

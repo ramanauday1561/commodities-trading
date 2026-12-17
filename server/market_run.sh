@@ -68,13 +68,18 @@ if [ -f "$KITE_DIR/session.json" ]; then
   bash scripts/store.sh push options-live optlive >/dev/null || echo "options-live push failed"
 fi
 
+step "shadow book (every star lean under each setting, on Kite's option candles; scripts/shadow.py)"
+if [ -d optlive/candles ] && [ -d store/live ]; then
+  timeout 60 "$PY" -u scripts/shadow.py store optlive docs/data >/dev/null || echo "shadow book failed"
+fi
+
 step "hourly candles"
 timeout 120 "$PY" -u scripts/hourly.py docs/data nifty >/dev/null || true
 
 step "save to site-data and serve"
 printf '{"by":"vps","at":"%s"}\n' "$(TZ=Asia/Kolkata date -Iseconds)" > docs/data/runner.json
 FILES="today-nifty.json intraday-nifty.json hourly-nifty.json status.json status-today.json live-nifty.json next-nifty.json
-gift-nifty.json data-health.json options-live.json runner.json"
+gift-nifty.json data-health.json options-live.json shadow-nifty.json runner.json"
 snap=$(mktemp -d)
 bash scripts/store.sh pull site-data "$snap" >/dev/null
 for f in $FILES docs/data/news-*.json; do f=${f#docs/data/}; [ -f "docs/data/$f" ] && cp "docs/data/$f" "$snap/"; done

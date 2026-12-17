@@ -426,3 +426,13 @@ From 5 Nov (this part of the session):
   guesses are off (`live.GROK_PREDICTIONS = False`, PR #170; it was right 9 of 20 mornings and 51% of 740 close runs);
   its "why it moved" notes stay. Study starrbi (RBI decision days, dates read from rbi.org.in): * picks did better on
   RBI days (+Rs133 a pick, 97 picks, 2021-2026) than on other days (-Rs16); skipping them does not pass. No change.
+- 17 Dec 2026 (owner: "implement layer 1 and 2", self-improving on every trade without chasing luck; one pick swings
+  about +-Rs1,600 against an edge of ~Rs50, so P&L alone needs thousands of picks):
+  Layer 1, the order server's execution log: each automatic pick keeps seconds from the lean's candle to the order,
+  seconds to fill, re-prices and the Rs paid over the bid/ask middle in and out (state exec_log, last 200, kept across
+  days); /api/state gives a 20-day summary and the server's settings; over 90 s late, 45 s to fill, Rs300 of spread or
+  a Kite refusal sends an ntfy alert. Layer 2, the shadow book (scripts/shadow.py -> shadow-nifty.json, run in each
+  VPS market run and GitHub's fallback): every * lean since 4 Nov on Kite's option candles under 36 settings (minimum
+  18/21/25, trend switch, atm/otm1/otm2, stop 10/15%). Money shows both ("How the picks were carried out", "Other
+  settings": yours and one change at a time). Information only: a setting change still needs the backtest and the owner.
+  First run, 28 days to 16 Dec: the owner's settings +Rs47,061 (94 picks), at the money +Rs57,823, minimum 25 +Rs31,225.
