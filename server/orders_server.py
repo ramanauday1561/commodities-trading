@@ -686,11 +686,14 @@ class Engine:
 
     def _alert(self, text):
         print(f"execution: {text}", flush=True)
-        if self.notify:
-            try:
-                self.notify(text)
-            except Exception as e:                                      # an alert never stops trading
-                print(f"alert: {type(e).__name__}", flush=True)
+        if self.notify:                       # in the background: the 2-second loop (stops, exits) never waits on it
+            threading.Thread(target=self._send, args=(text,), daemon=True).start()
+
+    def _send(self, text):
+        try:
+            self.notify(text)
+        except Exception as e:                                          # an alert never stops trading
+            print(f"alert: {type(e).__name__}", flush=True)
 
     def exec_summary(self, days=20):
         """The last `days` trading days of automatic picks: how fast and how close to the middle price they traded."""

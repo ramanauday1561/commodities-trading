@@ -496,6 +496,7 @@ class AutoStar(unittest.TestCase):
         it goes past EXEC_ALERT."""
         sent = []
         self.e.notify = sent.append
+        self.e._alert = lambda text: self.e._send(text)                     # at once, not in a thread
         self.c.dt = self.c.dt.replace(minute=5, second=20)                     # 20 s after the 10:05 candle started
         doc = {**self.doc, "leans": [{**self.doc["leans"][2], "made": "10:05"}]}
         osv.Auto(self.e, fetch=lambda: doc, clock=self.c.clock).tick()
@@ -524,6 +525,7 @@ class AutoStar(unittest.TestCase):
     def test_execution_alerts(self):
         sent = []
         self.e.notify = sent.append
+        self.e._alert = lambda text: self.e._send(text)                     # at once, not in a thread
         self.c.dt = self.c.dt.replace(minute=7)                                # 2 minutes after the candle: slow
         doc = {**self.doc, "leans": [{**self.doc["leans"][2], "made": "10:05"}]}
         osv.Auto(self.e, fetch=lambda: doc, clock=self.c.clock).tick()
