@@ -442,3 +442,12 @@ From 5 Nov (this part of the session):
   not checked here). Plain leans right on only 13 of 35 candles, the weakest in two weeks. Stars have been rare in
   December (1-8 a day vs 4-21 in November): calmer days give fewer top-20% calls, not a fault. No change. The first
   shadow-nifty.json was wiped by the forecast job's squash; republished, and that job now keeps it (this PR).
+- 18 Dec 2026: NIFTY opened 25,710 (up from 25,631), fell to 25,543 by 09:35, then rose all day to close at the high,
+  25,804 (+0.7%). One real pick: the 09:45 * lean down (26.2 points, WITH the falling start, er 0.98) bought by the
+  server at 09:45; the 09:45 candle went +67.8 and on Kite's candles the PUT two strikes out hit its 10% stop (about
+  -Rs694 after charges; the Kite connector was signed out, so the real fill is not checked here). The trend switch
+  could not help (the lean went with the trend so far). Every setting in the shadow book lost on it (atm -970, stop
+  15% -981). Plain leans 17 of 35. Change: the evening forecast job rebuilds the shadow book right after it saves the
+  day's option candles (the VPS's last run, 15:25, comes before they exist, so each day appeared only next morning).
+  The Money page hung on "Loading" at 13:19: the server answered locally in 1 ms, so /api/money (live Kite calls,
+  15 s timeout each) or the web layer is the suspect; waiting on the owner's timings.
