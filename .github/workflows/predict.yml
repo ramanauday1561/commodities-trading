@@ -230,6 +230,8 @@ jobs:
             python -u scripts/options_live.py close optlive
             python -u scripts/paper_accounts.py optlive docs/data || true    # paper accounts on the real option prices
             bash scripts/store.sh push options-live optlive
+            # 18 Dec 2026: the shadow book with today's candles (the VPS's last run, 15:25, comes before they exist)
+            if [ -d store/live ] && python -u scripts/shadow.py store optlive docs/data; then touch "$RUNNER_TEMP/shadow_made"; fi
           fi
       - name: NIFTY futures from Kite (futures_data.py; the futures-data branch)
         if: github.ref == 'refs/heads/main'
@@ -282,7 +284,7 @@ jobs:
           # day replays (replay.py) and the shadow book (shadow.py, 17 Dec 2026) may have been added while this job ran:
           # keep the newest copies in the squashed copy
           latest="$RUNNER_TEMP/site-latest" && bash scripts/store.sh pull site-data "$latest" && cp "$latest"/replay-*.json site-snap/ 2>/dev/null || true
-          cp "$latest"/shadow-nifty.json site-snap/ 2>/dev/null || true
+          [ -f "$RUNNER_TEMP/shadow_made" ] || cp "$latest"/shadow-nifty.json site-snap/ 2>/dev/null || true
           bash scripts/store.sh push site-data site-snap --squash
       # 12 Nov 2026: a run that started before a merge published its older pages over the new ones (the redesign
       # stayed hidden). Publish main's newest pages; the data in docs/data is not tracked, so it stays this run's.

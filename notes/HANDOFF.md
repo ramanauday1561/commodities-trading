@@ -442,3 +442,22 @@ From 5 Nov (this part of the session):
   not checked here). Plain leans right on only 13 of 35 candles, the weakest in two weeks. Stars have been rare in
   December (1-8 a day vs 4-21 in November): calmer days give fewer top-20% calls, not a fault. No change. The first
   shadow-nifty.json was wiped by the forecast job's squash; republished, and that job now keeps it (this PR).
+- 18 Dec 2026: NIFTY opened 25,710 (up from 25,631), fell to 25,543 by 09:35, then rose all day to close at the high,
+  25,804 (+0.7%). One real pick: the 09:45 * lean down (26.2 points, WITH the falling start, er 0.98) bought by the
+  server at 09:45; the 09:45 candle went +67.8 and on Kite's candles the PUT two strikes out hit its 10% stop (about
+  -Rs694 after charges; the Kite connector was signed out, so the real fill is not checked here). The trend switch
+  could not help (the lean went with the trend so far). Every setting in the shadow book lost on it (atm -970, stop
+  15% -981). Plain leans 17 of 35. Change: the evening forecast job rebuilds the shadow book right after it saves the
+  day's option candles (the VPS's last run, 15:25, comes before they exist, so each day appeared only next morning).
+  The Money page hung on "Loading" at 13:19: the server answered locally in 1 ms, so /api/money (live Kite calls,
+  15 s timeout each) or the web layer is the suspect; waiting on the owner's timings.
+- 21 Dec 2026: NIFTY opened 25,730, low 25,533, high 25,761, closed 25,542 (falling day). One real pick: the 09:45 *
+  lean down (25.7 points, with the trend, er 0.94): the candle went +12.5, about -Rs375 two strikes out on Kite's
+  candles (real fill not checked: Kite connector signed out). The trend switch skipped the 10:15 up (18.6, against
+  the trend), about +Rs172; 10:25 up was under 18. Plain leans 20 of 35. Owner asked "why are we losing, any unwanted
+  changes?": no. Since 25 Nov the only trading-related commits were the optional trend skip (1 Dec), the 15:15 lean
+  back (5 Dec, from 7 Dec), Grok predictions off (16 Dec, information only) and the execution log (17 Dec); the model
+  and features are unchanged and retrain nightly. Shadow book (owner's 18|1|2|10): November +Rs33,884, December to 21
+  Dec +Rs13,048 (6 days up, 7 down, 2 flat); 18 with trend off +15,374 in December, 25 trend on +10,437. December is
+  smaller because there are fewer and smaller * leans in calmer markets, and one pick swings about +-Rs1,600; the run of
+  small losses (10-21 Dec) is within that. Early picks (09:25-09:55) were fine: December +Rs8,185 over 16. No change.
