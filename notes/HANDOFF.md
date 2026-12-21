@@ -452,8 +452,8 @@ From 5 Nov (this part of the session):
   The Money page hung on "Loading" at 13:19: the server answered locally in 1 ms, so /api/money (live Kite calls,
   15 s timeout each) or the web layer is the suspect; waiting on the owner's timings.
 - 21 Dec 2026: NIFTY opened 25,730, low 25,533, high 25,761, closed 25,542 (falling day). One real pick: the 09:45 *
-  lean down (25.7 points, with the trend, er 0.94): the candle went +12.5, about -Rs375 two strikes out on Kite's
-  candles (real fill not checked: Kite connector signed out). The trend switch skipped the 10:15 up (18.6, against
+  lean down (25.7 points, with the trend, er 0.94): the candle went +12.5, real fill: 25500 PE bought 42.50 at 09:45:18, stopped 38.25 at 09:51, -Rs276 before charges (shadow estimate -Rs375 after charges); on Kite's
+  candles. The trend switch skipped the 10:15 up (18.6, against
   the trend), about +Rs172; 10:25 up was under 18. Plain leans 20 of 35. Owner asked "why are we losing, any unwanted
   changes?": no. Since 25 Nov the only trading-related commits were the optional trend skip (1 Dec), the 15:15 lean
   back (5 Dec, from 7 Dec), Grok predictions off (16 Dec, information only) and the execution log (17 Dec); the model
