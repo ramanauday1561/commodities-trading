@@ -25,6 +25,15 @@ Pass rule, fixed before the run. A variant replaces today's rule only if, on lay
 on average, since 2022, and in at least 70% of the years where either has picks; AND its layer-1 total (real candles)
 is at least today's rule's. If both pass, the one with more Rs a day on layer 2 is named. Otherwise nothing changes.
 Nothing changes on the order server by this study; the owner decides.
+
+RESULT (run 22 Dec 2026 locally on the data branches; walk-forward * leans 2017-01-02 to 2026-12-22; b 0.534,
+a -0.11, premium 0.82%): NEITHER PASSES; nothing changes.
+  Layer 2, nine years, Rs a lot a day: today 20.8 (since 2022 18.1, up in 3 of 10 years), STOP1 -13.8 (-41.0; better
+    in 6 of 9 years, needs 7), STOP2 5.3 (0.8; better in 4 of 9). Both make less on average and since 2022: stopping
+    for the day mostly removes the later picks that win back the morning's losses (2024: today 595 a day, STOP1 63).
+  Layer 1, Kite's real candles (32 days, 4 Nov - 22 Dec, owner's settings): today +Rs44,299 (101 picks), STOP1
+    +Rs21,516 (60), STOP2 +Rs38,756 (85). On 22 Dec STOP1 would have lost Rs751 instead of Rs2,633 and STOP2 Rs1,567,
+    but over all 32 days both make less.
 """
 import csv
 import glob

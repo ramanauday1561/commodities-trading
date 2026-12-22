@@ -479,3 +479,10 @@ Experiment mode "starrbi" (16 Dec 2026, star_rbi_study.py, asked by the owner): 
 day (DAY), around the 10:00 statement (ANNOUNCE, 09:55-10:45 leans) or in the morning to 10:45 (MORNING), against the
 server's rule with 18+ points. 2021-2026, 37 decision days (official dates from rbi.org.in): the * picks made +Rs133 a
 pick there (97 picks) vs -Rs16 on other days. Skipping would have cost money in 4 of 6 years. NONE PASSES.
+
+Experiment mode "stardaystop" (22 Dec 2026, star_daystop_study.py, asked by the owner after three of four real picks
+were stopped out on 22 Dec): stop buying for the day after the first (STOP1) or second (STOP2) stop-out, against the
+owner's rule (18+, trend skip, two strikes out, 10% stop, at most 2 open). Nine years, Rs a lot a day: today +20.8,
+STOP1 -13.8, STOP2 +5.3 (both worse on average and since 2022). Kite's real candles, 4 Nov - 22 Dec: today +Rs44,299,
+STOP1 +Rs21,516, STOP2 +Rs38,756. They would have saved Rs1,066-1,882 on 22 Dec but cost more on other days: the later
+picks often win the morning's losses back. NONE PASSES.
