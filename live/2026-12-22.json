@@ -1,1 +1,1 @@
-{"money":null}
+{"money":null,"preds":[{"at":"2026-12-22T09:25+05:30","time":1797931500,"price":25472.55,"pred":25469.66,"lo":25355.29,"hi":25598.24,"check":"down","check_acc":null}],"feed":"kite","candles":[{"time":1797930900,"open":25570.9,"high":25609.55,"low":25465.65,"close":25475.7},{"time":1797931500,"open":25478.1,"high":25478.1,"low":25471.9,"close":25472.55}],"moves":[]}
