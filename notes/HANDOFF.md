@@ -471,3 +471,12 @@ From 5 Nov (this part of the session):
   shadow book: 18|1 -Rs2,762, 18|0 -2,831, 21|1 -1,195, 25|1 -951; only 22 Dec differs between the minimums. Study
   stardaystop (stop after 1 or 2 stop-outs a day) did NOT pass. Nine-year model: today's rule is down in 2025 and 2026
   (-Rs266 and -122 a lot a day); the live +Rs44k since 4 Nov came mostly in November.
+- 23 Dec 2026: no trades. Kite refused the day's login (made at 06:15 IST on the VPS) from the first run: "TokenException:
+  Incorrect api_key or access_token" in GitHub's 08:57 and 09:26 runs, the live feed fell back to Yahoo and no option
+  quotes or candles were saved (no shadow-book day for 23 Dec). Likely cause: a login that early is wiped by Zerodha's
+  morning reset (log in after about 08:00); not proven. The server could not have bought a pick, but the day's only *
+  lean (10:25 up, 20.4 points, against the falling start, er 0.42) was skipped by the trend switch anyway; NIFTY rose
+  about 16 points over its 30 minutes after first dipping 25 (near a 10% stop two strikes out): about +-Rs500 either way.
+  NIFTY opened 25,410, low 25,313, high 25,517, closed 25,460; plain leans right on 15 of 35. Change: the order server
+  checks every 5 minutes on trading days (08:45-15:15) that Kite accepts the login and alerts the phone once a day if
+  there is none by 09:05 or Kite refuses it, and once when it works again (Session.check, its own thread).

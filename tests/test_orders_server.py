@@ -701,5 +701,66 @@ class KiteLogin(unittest.TestCase):
         self.assertNotIn("AbC123xyz789", str(e.exception))                       # the token is never echoed
 
 
+class LoginCheck(unittest.TestCase):
+    """23 Dec 2026: Kite refused the day's login and nothing told the owner."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.c, self.k = Clock(), FakeKite()
+        self.e = osv.Engine(os.path.join(self.tmp.name, "state.json"), dict(LIMITS), now=self.c.now, clock=self.c.clock)
+        self.sent = []
+        self.e._alert = self.sent.append
+        self.s = osv.Session(self.e, "k", "s", self.tmp.name, fetch=lambda: b"")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def refuse(self, symbols):
+        raise osv.KiteError("TokenException: Incorrect `api_key` or `access_token`.")
+
+    def test_refused_login_alerts_once_then_recovers(self):
+        self.e.kite = self.k
+        good = self.k.quote
+        self.k.quote = self.refuse
+        self.s.check(t=1000)
+        self.s.check(t=1100)                                   # under 5 minutes: not checked again
+        self.s.check(t=1400)                                   # checked again, still refused: no second alert
+        self.assertEqual(len(self.sent), 1)
+        self.assertIn("log in again", self.sent[0])
+        self.k.quote = good
+        self.s.check(t=1800)
+        self.assertEqual(self.sent[-1], "Kite login works again.")
+        self.s.check(t=2200)
+        self.assertEqual(len(self.sent), 2)
+
+    def test_no_login_alerts_after_09_05(self):
+        self.e.kite = None
+        self.c.dt = datetime(2026, 11, 6, 9, 0, tzinfo=IST)
+        self.s.check(t=1000)
+        self.assertEqual(self.sent, [])                        # 09:00: still time to log in
+        self.c.dt = datetime(2026, 11, 6, 9, 10, tzinfo=IST)
+        self.s.check(t=1400)
+        self.s.check(t=1800)
+        self.assertEqual(len(self.sent), 1)
+        self.assertIn("No Kite login", self.sent[0])
+
+    def test_quiet_outside_the_session_and_on_network_errors(self):
+        self.e.kite = None
+        self.c.dt = datetime(2026, 11, 7, 10, 0, tzinfo=IST)   # Saturday
+        self.s.check(t=1000)
+        self.c.dt = datetime(2026, 11, 10, 10, 0, tzinfo=IST)  # NSE holiday (10 Nov 2026)
+        self.s.check(t=1400)
+        self.c.dt = datetime(2026, 11, 6, 15, 20, tzinfo=IST)  # after 15:15
+        self.s.check(t=1800)
+        self.assertEqual(self.sent, [])
+        self.e.kite = self.k
+        self.c.dt = datetime(2026, 11, 6, 10, 0, tzinfo=IST)
+        def down(symbols):
+            raise OSError("timed out")
+        self.k.quote = down
+        self.s.check(t=2200)
+        self.assertEqual(self.sent, [])
+
+
 if __name__ == "__main__":
     unittest.main()
