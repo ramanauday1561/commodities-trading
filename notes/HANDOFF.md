@@ -461,3 +461,22 @@ From 5 Nov (this part of the session):
   Dec +Rs13,048 (6 days up, 7 down, 2 flat); 18 with trend off +15,374 in December, 25 trend on +10,437. December is
   smaller because there are fewer and smaller * leans in calmer markets, and one pick swings about +-Rs1,600; the run of
   small losses (10-21 Dec) is within that. Early picks (09:25-09:55) were fine: December +Rs8,185 over 16. No change.
+- 22 Dec 2026: NIFTY opened 25,571, fell to 25,248 by 12:40 (-1.3%), rebounded to close 25,421 (expiry day). Plain
+  leans right on 16 of 35. Real fills (Kite): 12:55 down 25200 PE 114.95 -> stopped 103.40 at 13:02 (-Rs751); 13:05
+  down same PE 108.40 -> stopped 97.00 at 13:19 (-Rs741); 14:35 up 25500 CE 139.50 -> 139.05 at 15:05 (-Rs29); 14:45 up
+  25550 CE 130.50 -> stopped 117.40 at 14:55 (-Rs852). Total -Rs2,372 before charges (shadow estimate -Rs2,633 after
+  charges). The two down picks came at the day's low as it turned; the trend switch skipped the 13:45 up (+44 points);
+  the 18 minimum added the 12:55 and 13:05 picks (min 21 -Rs1,066, 25 -Rs822). Owner asked again whether unwanted
+  changes caused the losses: no (same commits as 21 Dec; nothing since). Since 16 Dec (owner's two switches live) the
+  shadow book: 18|1 -Rs2,762, 18|0 -2,831, 21|1 -1,195, 25|1 -951; only 22 Dec differs between the minimums. Study
+  stardaystop (stop after 1 or 2 stop-outs a day) did NOT pass. Nine-year model: today's rule is down in 2025 and 2026
+  (-Rs266 and -122 a lot a day); the live +Rs44k since 4 Nov came mostly in November.
+- 23 Dec 2026: no trades. Kite refused the day's login (made at 06:15 IST on the VPS) from the first run: "TokenException:
+  Incorrect api_key or access_token" in GitHub's 08:57 and 09:26 runs, the live feed fell back to Yahoo and no option
+  quotes or candles were saved (no shadow-book day for 23 Dec). Likely cause: a login that early is wiped by Zerodha's
+  morning reset (log in after about 08:00); not proven. The server could not have bought a pick, but the day's only *
+  lean (10:25 up, 20.4 points, against the falling start, er 0.42) was skipped by the trend switch anyway; NIFTY rose
+  about 16 points over its 30 minutes after first dipping 25 (near a 10% stop two strikes out): about +-Rs500 either way.
+  NIFTY opened 25,410, low 25,313, high 25,517, closed 25,460; plain leans right on 15 of 35. Change: the order server
+  checks every 5 minutes on trading days (08:45-15:15) that Kite accepts the login and alerts the phone once a day if
+  there is none by 09:05 or Kite refuses it, and once when it works again (Session.check, its own thread).

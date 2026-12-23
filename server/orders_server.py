@@ -58,6 +58,7 @@ FALLBACK_CHARGES_LOT = 120      # Rs a lot for a round trip when Kite's charges 
 # 17 Dec 2026 (owner: "layer 1", learn from every trade what is not luck): how each automatic pick was carried out.
 # Kept for the last EXEC_KEEP picks (state "exec_log", across days); a pick past one of these sends a phone alert.
 EXEC_KEEP = 200
+LOGIN_CHECK_EVERY = 300         # s between checks that Kite still accepts the day's login (Session.check)
 EXEC_ALERT = {"delay_s": 90, "fill_s": 45, "slip_rs": 300}   # s from the lean's candle to the order; s to fill; Rs lost to the spread
 
 
@@ -68,6 +69,15 @@ def up(x):
 
 def down(x):
     return max(TICK, round((round(x / TICK, 6) // 1) * TICK, 2))
+
+
+def trading_day(d):
+    """NSE trading day (scripts/calendars.py; plain weekdays if exchange_calendars is missing)."""
+    try:
+        import calendars
+        return calendars.is_session(d, "XBOM")
+    except Exception:
+        return d.weekday() < 5
 
 
 def hm(now):
@@ -1035,6 +1045,7 @@ class Session:
         self.engine, self.key, self.secret, self.store = engine, key, secret, store
         self.fetch = fetch or (lambda: urllib.request.urlopen(SESSION_URL, timeout=15).read())
         self.checked = 0
+        self.last_check, self.warned, self.bad = 0.0, {}, False
 
     def refresh(self):
         tok = kite.load(self.store, self.secret, self.engine.now())
@@ -1053,6 +1064,40 @@ class Session:
                 print("kite session: today's login found", flush=True)
             elif not tok:
                 self.engine.kite = None
+
+    # 23 Dec 2026: Kite refused the 06:15 login all day ("Incorrect api_key or access_token") and nothing told the
+    # owner; the server could not have bought a pick. Now, on trading days from 08:45 to 15:15, every 5 minutes: is
+    # there a login, and does Kite still accept it? One phone alert a day for each problem, and one when it works again.
+    def check(self, t=None):
+        e = self.engine
+        now = e.now()
+        if not ("08:45" <= hm(now) < LAST_EXIT_T) or not trading_day(now.date()):
+            return
+        t = time.time() if t is None else t
+        if t - self.last_check < LOGIN_CHECK_EVERY:
+            return
+        self.last_check, day = t, now.date().isoformat()
+        k = e.kite
+        if not k:
+            if hm(now) >= "09:05" and self.warned.get("none") != day:
+                self.warned["none"] = day
+                e._alert("No Kite login yet today: log in on the Kite page, or no \u2605 pick can be bought.")
+            return
+        try:
+            k.quote(["NSE:NIFTY 50"])
+        except KiteError as err:
+            if "TokenException" in str(err) or "403" in str(err):
+                self.bad = True
+                if self.warned.get("bad") != day:
+                    self.warned["bad"] = day
+                    e._alert("Kite refused today's login (it no longer works): log in again on the Kite page. "
+                             "No \u2605 pick can be bought until then.")
+            return
+        except Exception:                                              # the network, not the login
+            return
+        if self.bad:
+            self.bad = False
+            e._alert("Kite login works again.")
 
 
 class Guard:
@@ -1182,6 +1227,15 @@ def main():
                                       os.path.join(data, "money.json"),
                                       login=lambda rt: kite_login(rt, os.path.join(data, "kite"), key, secret)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def login_watch():                                              # its own thread: a slow Kite never holds up a stop
+        while True:
+            try:
+                sess.check()
+            except Exception as e:
+                print(f"login check: {type(e).__name__}", flush=True)
+            time.sleep(20)
+    threading.Thread(target=login_watch, daemon=True).start()
     print(f"orders server up; limits {engine.limits}; automatic star picks "
           f"{ {'on': 'ON', 'practice': 'PRACTICE (no orders)'}.get(engine.auto_mode, 'off') }"
           f"{'; leans made here too' if auto and auto.local else ''}", flush=True)
