@@ -1,1 +1,1 @@
-{"money":null}
+{"money":null,"preds":[{"at":"2026-12-23T09:25+05:30","time":1798017900,"price":25430.6,"pred":25446.16,"lo":25332.62,"hi":25572.39,"check":"down","check_acc":null}],"feed":"yahoo","candles":[{"time":1798017300,"open":25409.6,"high":25448.05,"low":25354.9,"close":25422.2},{"time":1798017900,"open":25426.2,"high":25426.2,"low":25426.2,"close":25426.2}],"moves":[]}
