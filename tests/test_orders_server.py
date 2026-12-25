@@ -90,7 +90,9 @@ class Clock:
 LIMITS = {"max_lots": 2, "max_open": 2, "max_loss_day": 3000}
 
 
-class Engine(unittest.TestCase):
+class Engine_(unittest.TestCase):
+    """The set-up the engine's tests share."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.c, self.k = Clock(), FakeKite()
@@ -107,6 +109,8 @@ class Engine(unittest.TestCase):
     def trade(self, tid):
         return next(t for t in self.e.state["trades"] if t["id"] == tid)
 
+
+class Engine(Engine_):
     def test_entry_stop_then_target(self):
         tid = self.pick(target=130)
         self.assertEqual(self.k.calls[0], ("place", "BUY", "LIMIT", 65, osv.up(100.5 * 1.01), None))   # never MARKET
@@ -269,6 +273,67 @@ class Engine(unittest.TestCase):
 
     def test_ticks(self):
         self.assertEqual((osv.up(100.51), osv.down(100.54), osv.down(0.01)), (100.55, 100.5, 0.05))
+
+
+class Unprotected(Engine_):
+    """25 Dec 2026: Kite refuses the stop order after the buy filled. The pick used to stay "entering" for good: no
+    stop, no exit time, and counted as Rs0 by the daily loss limit."""
+
+    def refuse_stops(self, times=99):
+        real, left = self.k.place, [times]
+
+        def place(symbol, side, qty, order_type, price, trigger=None, **kw):
+            if order_type == "SL" and left[0]:
+                left[0] -= 1
+                raise osv.KiteError("InputException: refused")
+            return real(symbol, side, qty, order_type, price, trigger, **kw)
+        self.k.place = place
+
+    def sells(self):
+        return [o for o in self.k.book.values() if o["side"] == "SELL"]
+
+    def test_refused_stop_is_tried_again_then_the_pick_is_sold(self):
+        said = []
+        self.e._alert = said.append
+        self.refuse_stops()
+        tid = self.pick()
+        self.k.fill("1", 100.0)
+        for n in range(osv.SL_TRIES):
+            self.assertEqual(self.sells(), [])
+            self.e.tick()
+        t = self.trade(tid)
+        self.assertEqual((t["status"], t["why"]), ("exiting", "Kite refused the stop order; sold"))
+        self.assertEqual([(o["order_type"], o["qty"]) for o in self.sells()], [("LIMIT", 65)])     # one sell, never MARKET
+        self.assertEqual(len(said), 1)
+
+    def test_a_stop_refused_once_is_placed_on_the_next_look(self):
+        self.refuse_stops(1)
+        tid = self.pick()
+        self.k.fill("1", 100.0)
+        self.e.tick()
+        self.assertEqual(self.trade(tid)["status"], "open")
+        self.e.tick()
+        self.e.tick()
+        self.assertEqual([o["order_type"] for o in self.sells()], ["SL"])                          # exactly one stop
+
+    def test_price_already_under_the_stop_sells_at_once(self):
+        tid = self.pick()
+        self.k.fill("1", 100.0)
+        self.k.prices[SYM] = (75.0, 74.5, 75.5)
+        self.e.tick()
+        self.assertEqual(self.trade(tid)["status"], "exiting")
+        self.assertEqual([o["order_type"] for o in self.sells()], ["LIMIT"])                       # no stop order Kite would refuse
+
+    def test_loss_limit_and_exit_time_count_a_pick_without_a_stop(self):
+        self.refuse_stops(1)
+        tid = self.pick(lots=2, stop=90, exit_by="10:30")
+        self.k.fill("1", 100.0)
+        self.k.prices[SYM] = (91.0, 90.5, 91.5)
+        self.e.tick()
+        self.assertLess(self.e._pnl_today(), -1000)                                                # not Rs0
+        self.c.dt = self.c.dt.replace(minute=30)
+        self.e.tick()
+        self.assertEqual((self.trade(tid)["status"], self.trade(tid)["why"]), ("exiting", "exit time"))
 
 
 class Http(unittest.TestCase):

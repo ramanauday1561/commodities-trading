@@ -48,6 +48,7 @@ API = "https://api.kite.trade"
 TICK, TAG = 0.05, "niftyapp"
 OPEN_T, LAST_ENTRY_T, LAST_EXIT_T = "09:15", "15:00", "15:15"
 ENTRY_TRIES, ENTRY_WAIT, EXIT_WAIT, SL_WAIT = 3, 15, 5, 10       # re-prices; seconds between them
+SL_TRIES = 3                    # times Kite may refuse a pick's stop order before the pick is sold
 REPO = "ramanauday1561/commodities-trading"
 SESSION_URL = f"https://raw.githubusercontent.com/{REPO}/kite-session/session.json"
 LEANS_URL = "https://api.github.com/repos/ramanauday1561/commodities-trading/contents/next-nifty.json?ref=site-data"
@@ -527,17 +528,10 @@ class Engine:
     def _entering(self, t, orders, ltp, bid, ask):
         o = orders.get(t["entry_id"], {})
         st = o.get("status")
-        if st == "COMPLETE":
-            t["filled"], t["avg_in"] = int(o["filled_quantity"]), float(o["average_price"])
-            self.log(t, f"bought {t['filled']} at {t['avg_in']}")
-            self._exec_in(t)
-            return self._protect(t)
+        if st == "COMPLETE" or (st in ("REJECTED", "CANCELLED") and int(o.get("filled_quantity") or 0)):
+            self._filled(t, o)                                      # part filled, rest cancelled: keep what we have
+            return self._open(t, orders, ltp, bid, ask)
         if st in ("REJECTED", "CANCELLED"):
-            filled = int(o.get("filled_quantity") or 0)
-            if filled:                                              # part filled, rest cancelled: keep what we have
-                t["filled"], t["avg_in"] = filled, float(o["average_price"])
-                self._exec_in(t)
-                return self._protect(t)
             t["status"], t["why"] = "not entered", o.get("status_message") or st.lower()
             if t.get("auto"):                                       # 25 Nov 2026: Kite refused three * picks for margin
                 _, at, side = (t["auto"].split() + ["", "", ""])[:3]
@@ -559,14 +553,32 @@ class Engine:
             self.kite.modify(t["entry_id"], t["entry_price"])
             self.log(t, f"re-priced the buy to {t['entry_price']}")
 
+    def _filled(self, t, o):
+        """Bought: the pick is "open" from here, stop order or not, so the daily loss limit counts it and the exit time
+        applies (25 Dec 2026: it stayed "entering" until Kite took the stop, and a refused stop left it with neither)."""
+        t["filled"], t["avg_in"] = int(o["filled_quantity"]), float(o["average_price"])
+        t["status"], t["since"] = "open", self.clock()
+        self.log(t, f"bought {t['filled']} at {t['avg_in']}")
+        self._exec_in(t)
+
     def _protect(self, t):
+        """The stop order at the exchange. Refused SL_TRIES times: sell, a pick is never held without a stop."""
         trig = down(t["stop"])
         price = down(trig - max(1.0, trig * 0.05))
-        t["sl_id"] = self.kite.place(t["symbol"], "SELL", t["filled"], "SL", price, trigger=trig)
-        t["status"], t["since"] = "open", self.clock()
+        t["sl_tries"] = t.get("sl_tries", 0) + 1
+        try:
+            t["sl_id"] = self.kite.place(t["symbol"], "SELL", t["filled"], "SL", price, trigger=trig)
+        except KiteError as e:
+            self.log(t, f"Kite refused the stop order: {e}")
+            if t["sl_tries"] >= SL_TRIES:
+                self._alert("Kite refused a pick's stop order: the server is selling the pick now.")
+                self._exit(t, "Kite refused the stop order; sold")
+            return
         self.log(t, f"stop-loss at the exchange: trigger {trig}, limit {price}")
 
     def _open(self, t, orders, ltp, bid, ask):
+        if not t.get("sl_id") and ltp is not None and ltp <= t["stop"]:   # already under it: Kite would refuse the stop
+            return self._exit(t, "stop reached; sold by the server")
         o = orders.get(t.get("sl_id"), {})
         st = o.get("status")
         if st == "COMPLETE":
@@ -585,6 +597,8 @@ class Engine:
             return self._exit(t, "target reached")
         if hm(self.now()) >= t["exit_by"]:
             return self._exit(t, "exit time")
+        if not t.get("sl_id"):
+            self._protect(t)
 
     def _exiting(self, t, orders, ltp, bid, ask):
         o = orders.get(t.get("exit_id"), {})
