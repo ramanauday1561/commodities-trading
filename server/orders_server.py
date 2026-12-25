@@ -26,6 +26,7 @@ secret, which this server also holds).
 Usage: python3 server/orders_server.py            (systemd runs it; settings from the environment, see setup.sh)
 """
 import hmac
+import http.client
 import subprocess
 import json
 import os
@@ -49,6 +50,8 @@ TICK, TAG = 0.05, "niftyapp"
 OPEN_T, LAST_ENTRY_T, LAST_EXIT_T = "09:15", "15:00", "15:15"
 ENTRY_TRIES, ENTRY_WAIT, EXIT_WAIT, SL_WAIT = 3, 15, 5, 10       # re-prices; seconds between them
 SL_TRIES = 3                    # times Kite may refuse a pick's stop order before the pick is sold
+UNSURE_WAIT = {"entry_id": 60, "sl_id": 10, "exit_id": 10}      # s after which an order Kite never answered about, and
+                                # does not list, was not placed (longer for a buy: waiting costs nothing, it is not resent)
 SELL_STUCK = 60                 # s a sale may take before the phone is told to check Kite
 SQUARE_OFF_T = "15:20"          # from here Zerodha squares off MIS itself: no new sell, or the option could be sold twice
 DEAD = ("REJECTED", "CANCELLED")
@@ -92,6 +95,11 @@ class KiteError(RuntimeError):
     pass
 
 
+class KiteUnsure(KiteError):
+    """No clear answer (a timeout, a lost connection, an HTTP 5xx): an order sent may or may not have reached the
+    exchange. Any other KiteError is a refusal: nothing was placed."""
+
+
 class Kite:
     """The few Kite Connect calls the server needs (orders, quotes, instruments)."""
 
@@ -112,11 +120,14 @@ class Kite:
                 j = json.load(e)
             except Exception:
                 j = {}
-            raise KiteError(f"{j.get('error_type', 'HTTP ' + str(e.code))}: {j.get('message', '')}".strip()) from None
+            raise (KiteUnsure if e.code >= 500 else KiteError)(
+                f"{j.get('error_type', 'HTTP ' + str(e.code))}: {j.get('message', '')}".strip()) from None
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as e:   # timeouts are OSErrors
+            raise KiteUnsure(f"no answer from Kite ({type(e).__name__})") from None
 
-    def place(self, symbol, side, qty, order_type, price, trigger=None):
+    def place(self, symbol, side, qty, order_type, price, trigger=None, tag=TAG):
         d = {"exchange": "NFO", "tradingsymbol": symbol, "transaction_type": side, "quantity": qty, "product": "MIS",
-             "order_type": order_type, "price": f"{price:.2f}", "validity": "DAY", "tag": TAG}
+             "order_type": order_type, "price": f"{price:.2f}", "validity": "DAY", "tag": tag}
         if trigger is not None:
             d["trigger_price"] = f"{trigger:.2f}"
         return self._call("POST", "/orders/regular", d)["order_id"]
@@ -477,12 +488,16 @@ class Engine:
                  "target": target, "exit_by": exit_by, "status": "entering", "made": now.isoformat(timespec="seconds"),
                  "entry_price": price, "tries": 0, "since": self.clock(), "filled": 0, "avg_in": None, "avg_out": None,
                  "ltp": ltp, "why": None, "charges_est": round(est["total"], 2)}
-            try:
-                t["entry_id"] = self.kite.place(sym, "BUY", qty, "LIMIT", price)
-            except KiteError as e:
-                raise ValueError(f"Kite refused the order: {e}")
             self.log(t, f"buy {qty} limit {price}")
-            self.state["trades"].append(t)
+            self.state["trades"].append(t)                          # kept before it is sent: never an order we do not know of
+            try:
+                self._place(t, "entry_id", "BUY", qty, "LIMIT", price)
+            except KiteUnsure as e:                                 # it may be at the exchange: the loop finds out
+                self._kite_said(t, e)
+            except KiteError as e:
+                self.state["trades"].remove(t)
+                self.save()
+                raise ValueError(f"Kite refused the order: {e}")
             self.save()
             return t["id"]
 
@@ -517,6 +532,8 @@ class Engine:
             for t in live:
                 ltp, bid, ask = best(quotes.get(f"NFO:{t['symbol']}", {}))
                 t["ltp"], t["bid"], t["ask"] = ltp, bid, ask
+                if self._waiting(t, orders):
+                    continue
                 try:
                     getattr(self, "_" + t["status"])(t, orders, ltp, bid, ask)
                 except KiteError as e:
@@ -530,6 +547,45 @@ class Engine:
                     if t["status"] in ("entering", "open"):
                         self._exit(t, self.state["locked"])
             self.save()
+
+    # 25 Dec 2026: an order that Kite accepted but whose answer was lost (a timeout) was unknown to this server: a buy
+    # with no stop and no exit, or a second stop or sell on top of the first. Every order now carries its own tag, saved
+    # with the pick before it is sent; after a lost answer the order is looked up by that tag in Kite's order list, and
+    # nothing is sent again until it is found, or still not listed after UNSURE_WAIT.
+    def _place(self, t, field, side, qty, order_type, price, trigger=None):
+        t["sent"] = t.get("sent", 0) + 1
+        t["pending"] = {"field": field, "tag": f"{TAG}{t['id']}{t['sent']}", "since": self.clock()}    # Kite: 20 characters at most
+        self.save()
+        try:
+            t[field] = self.kite.place(t["symbol"], side, qty, order_type, price, trigger=trigger, tag=t["pending"]["tag"])
+        except KiteUnsure:
+            t["pending"]["since"] = self.clock()
+            raise
+        except KiteError:
+            del t["pending"]
+            raise
+        del t["pending"]
+
+    def _waiting(self, t, orders):
+        """True while it is not known whether the pick's last order reached Kite (`orders`: read just now)."""
+        p = t.get("pending")
+        if not p:
+            return False
+        o = next((o for o in orders.values() if o.get("tag") == p["tag"] or p["tag"] in (o.get("tags") or [])), None)
+        if o:
+            t[p["field"]] = o["order_id"]
+            self.log(t, "Kite has the order")
+        elif self.clock() - p["since"] < UNSURE_WAIT[p["field"]]:
+            return True
+        else:
+            self.log(t, "Kite does not have the order")
+            if p["field"] == "entry_id":                            # never bought late: the lean has moved on
+                t["status"], t["why"] = "not entered", "Kite did not answer and has no such order"
+                if t.get("exec"):
+                    _, at, side = (t["auto"].split() + ["", "", ""])[:3]
+                    self._exec_add({"d": self.state["day"], "at": at, "side": side, "refused": t["why"]})
+        del t["pending"]
+        return t["status"] == "not entered"
 
     def _kite_said(self, t, e):
         """Kite's refusal in the pick's log, once however often it repeats (the loop tries again every 2 seconds)."""
@@ -577,7 +633,9 @@ class Engine:
         price = down(trig - max(1.0, trig * 0.05))
         t["sl_tries"] = t.get("sl_tries", 0) + 1
         try:
-            t["sl_id"] = self.kite.place(t["symbol"], "SELL", t["filled"], "SL", price, trigger=trig)
+            self._place(t, "sl_id", "SELL", t["filled"], "SL", price, trigger=trig)
+        except KiteUnsure:
+            raise                                                   # it may be there: _waiting finds out first
         except KiteError as e:
             self.log(t, f"Kite refused the stop order: {e}")
             if t["sl_tries"] >= SL_TRIES:
@@ -648,6 +706,8 @@ class Engine:
         """Cancel the buy, and let go of it only when Kite shows it cancelled (25 Dec 2026: a buy whose cancel failed was
         called "not entered" and could still fill, an option nobody was watching). What it bought before that is sold
         (drop "sell") or kept as a normal pick (the re-pricing ran out just as it filled)."""
+        if t.get("pending"):
+            return
         said = None
         try:
             self.kite.cancel(t["entry_id"])
@@ -669,6 +729,8 @@ class Engine:
     def _leave(self, t):
         """Sell, but only once Kite shows the stop order gone (25 Dec 2026: when its cancel failed the server sold with
         the stop still live, two sells for one option)."""
+        if t.get("pending"):
+            return
         if t.get("sl_id"):
             said = None
             try:
@@ -691,7 +753,7 @@ class Engine:
         if hm(self.now()) >= SQUARE_OFF_T:
             return self._kite_said(t, "after 15:20 Zerodha squares it off")
         p = down((bid or ltp or t["avg_in"]) * 0.98)
-        t["exit_id"] = self.kite.place(t["symbol"], "SELL", t["filled"], "LIMIT", p)
+        self._place(t, "exit_id", "SELL", t["filled"], "LIMIT", p)
         t["since"] = self.clock()
 
     def _closed(self, t, avg_out, why):
