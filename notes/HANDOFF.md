@@ -480,3 +480,10 @@ From 5 Nov (this part of the session):
   NIFTY opened 25,410, low 25,313, high 25,517, closed 25,460; plain leans right on 15 of 35. Change: the order server
   checks every 5 minutes on trading days (08:45-15:15) that Kite accepts the login and alerts the phone once a day if
   there is none by 09:05 or Kite refuses it, and once when it works again (Session.check, its own thread).
+- 24 Dec 2026: Kite login 08:01, worked all day (feed kite). NIFTY opened 25,490 and fell steadily to close 25,263
+  (-0.9%), the low near the close; plain leans right on 22 of 35. Real fills: 13:35 down 25200 PE 69.60 -> 72.00 at
+  14:05 (30 minutes, +Rs156); 13:55 down same PE 70.60 -> stopped 63.55 at 14:16 (-Rs458); -Rs302 before charges
+  (shadow -Rs517 after charges). The six * leans were all down after 09:45 and right over 30 minutes, but the clear
+  winners (10:35, 11:25, 13:25, the last -64 points) were under 18 points of expected move; the two bought were in the
+  18-19 band. Minimum 21 or 25: Rs0 today; since 16 Dec owner's 18|1 -Rs3,279, 21|1 -1,195, 25|1 -951. No change made
+  (one day; the 29 Dec review judges the minimum).
