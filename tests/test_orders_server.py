@@ -336,6 +336,106 @@ class Unprotected(Engine_):
         self.assertEqual((self.trade(tid)["status"], self.trade(tid)["why"]), ("exiting", "exit time"))
 
 
+class StillLive(Engine_):
+    """25 Dec 2026: Kite does not cancel an order when asked. The server used to carry on as if it had."""
+
+    def refuse_cancels(self, times):
+        real, left = self.k.cancel, [times]
+
+        def cancel(oid):
+            if left[0]:
+                left[0] -= 1
+                raise osv.KiteError("NetworkException: Too many requests")
+            return real(oid)
+        self.k.cancel = cancel
+
+    def live_sells(self):
+        return [o["order_type"] for o in self.k.book.values() if o["side"] == "SELL" and o["status"] in ("OPEN", "TRIGGER PENDING")]
+
+    def test_no_sell_while_the_stop_is_live(self):
+        tid = self.pick(target=130)
+        self.k.fill("1", 100.0)
+        self.e.tick()
+        self.k.prices[SYM] = (131.0, 130.5, 131.5)
+        self.refuse_cancels(2)
+        for want in (["SL"], ["SL"], ["LIMIT"], ["LIMIT"]):                    # never both at once
+            self.e.tick()
+            self.assertEqual(self.live_sells(), want)
+        self.k.fill("3", 130.0)
+        self.e.tick()
+        self.assertEqual((self.trade(tid)["status"], self.trade(tid)["why"]), ("closed", "target reached"))
+
+    def test_the_stop_fills_while_it_is_being_cancelled(self):
+        tid = self.pick(target=130)
+        self.k.fill("1", 100.0)
+        self.e.tick()
+        self.k.prices[SYM] = (131.0, 130.5, 131.5)
+        self.refuse_cancels(1)
+        self.e.tick()
+        self.k.fill("2", 80.0)
+        self.e.tick()
+        self.assertEqual((self.trade(tid)["status"], self.trade(tid)["why"]), ("closed", "stopped out"))
+        self.assertEqual(self.live_sells(), [])
+
+    def test_phone_is_told_once_when_a_sale_is_stuck(self):
+        said = []
+        self.e._alert = said.append
+        self.pick(target=130)
+        self.k.fill("1", 100.0)
+        self.e.tick()
+        self.k.prices[SYM] = (131.0, 130.5, 131.5)
+        self.refuse_cancels(999)
+        for _ in range(60):
+            self.e.tick()
+            self.c.t += 2
+        self.assertEqual(len(said), 1)
+        self.assertNotIn(SYM, said[0])                                          # no position in an alert or the log
+        self.assertLess(len(self.e.state["trades"][0]["log"]), 10)              # the same refusal is logged once
+
+    def test_a_buy_that_is_not_cancelled_is_not_forgotten(self):
+        tid = self.pick()
+        self.refuse_cancels(1)
+        self.e.stop_all()
+        self.assertEqual(self.trade(tid)["status"], "entering")
+        self.k.fill("1", 100.0)                                                 # it fills after all
+        self.e.tick()
+        self.assertEqual((self.trade(tid)["status"], self.live_sells()), ("exiting", ["LIMIT"]))
+
+    def test_a_buy_that_fills_as_the_repricing_gives_up_is_kept_with_a_stop(self):
+        tid = self.pick()
+        for _ in range(osv.ENTRY_TRIES):
+            self.c.t += osv.ENTRY_WAIT
+            self.e.tick()
+        self.c.t += osv.ENTRY_WAIT
+        real = self.k.cancel
+
+        def cancel(oid):
+            self.k.fill(oid, 100.0)
+            return real(oid)
+        self.k.cancel = cancel
+        self.e.tick()
+        self.assertEqual((self.trade(tid)["status"], self.live_sells()), ("open", ["SL"]))
+
+    def test_stop_everything_reaches_every_pick(self):
+        a, b = self.pick(), self.pick()
+        self.k.fill("1", 100.0)
+        self.k.fill("2", 100.0)
+        self.e.tick()
+        self.refuse_cancels(1)
+        self.e.stop_all()                                                       # Kite says no for the first pick only
+        self.assertEqual([self.trade(x)["status"] for x in (a, b)], ["exiting", "exiting"])
+        self.e.tick()
+        self.assertEqual(self.live_sells(), ["LIMIT", "LIMIT"])
+
+    def test_no_new_sell_once_zerodha_squares_off(self):
+        self.pick(target=130)
+        self.k.fill("1", 100.0)
+        self.e.tick()
+        self.c.dt = self.c.dt.replace(hour=15, minute=21)
+        self.e.tick()
+        self.assertEqual(self.live_sells(), [])
+
+
 class Http(unittest.TestCase):
     def test_passcode_and_lockout(self):
         tmp = tempfile.TemporaryDirectory()
