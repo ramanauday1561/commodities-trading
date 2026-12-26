@@ -242,7 +242,7 @@ async function loadReal() {
     at: t.auto, net: t.net != null ? t.net : t.pnl != null ? t.pnl - (t.charges_est || 0) : null, done: t.status === 'closed', why: t.why,
     made: t.made, out_at: t.out_at, li: t.lean_info }));
   const h = ((m && m.history) || []).filter(x => x.orders);
-  return { picks, total: h.length ? { since: h[0].d, net: h.reduce((a, x) => a + x.net, 0) } : null };
+  return { picks, min: (st.settings || {}).min_size, total: h.length ? { since: h[0].d, net: h.reduce((a, x) => a + x.net, 0) } : null };
 }
 
 // A ₹ next to each ★ the server bought (30 Nov 2026, asked by the owner), green or red by its result after charges
@@ -282,8 +282,9 @@ function starSec(d) {
       <td class="n"><span class="k-pill ${ud(x.star.pts)}">${sign(x.star.pts)}</span></td>
       <td class="n ${p ? ud(p.rs) : 'm'}">${p ? `<b>${rs(p.rs)}</b>` : '—'}</td></tr>`;
   }).join('');
-  const b = r.star_big;      // 18 Nov 2026: the ★ leans the server buys (expected move 25+ pts, AUTO_MIN_SIZE)
-  const bigH = b ? `<div class="k-sub-h">Only ★ leans of ${b.min_size}+ pts · the ones the server buys</div>
+  const b = r.star_big;      // 18 Nov 2026: the ★ leans of 25+ pts of expected move (live.py BIG_STAR)
+  const mine = b && real && Number(real.min) === b.min_size;      // 26 Dec 2026: said only while it is the server's setting
+  const bigH = b ? `<div class="k-sub-h">Only ★ leans of ${b.min_size}+ pts${mine ? ' · your server’s minimum' : ''}</div>
      <div class="k-tiles">${tile(`${b.right}/${b.leans}`, `right (${pct(b.right, b.leans)}%)`)}${tile(sign(b.pts), 'pts the right way', ud(b.pts))}${tile(`${b.up_days}/${b.days}`, 'days up')}</div>` : '';
   return sec('star', starIco, 'Report card', `★ leans since ${day(r.since)}`, `${pct(s.right, s.leans)}% right`,
     `<div class="k-sub-h" style="margin-top:0">Every ★ lean</div>
