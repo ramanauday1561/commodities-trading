@@ -166,6 +166,7 @@ within 15 minutes). Each run's log, during market hours: `journalctl -u nifty-ma
 over nine years +Rs28 a trade at 25+ points, but up in only 3 of 7 years (it did not pass). On the real * leans of 4-17
 Nov: 14 of 48 would have been bought, +Rs7,369 on Kite's real option prices, almost all of it on 6 Nov (without that
 day -Rs4,533). Unset or 0: every * lean, as before.
+The owner used 18 from 15 Dec and asked to go back to 25 on 26 Dec 2026 (nine years: 18 about -Rs3 a pick, 25 about +Rs39).
 
 ## Cheaper strikes (AUTO_STRIKE, 17 Nov 2026)
 
@@ -190,6 +191,17 @@ left". Without the line there is no cap.
    minute.
 2. Place picks between 09:15 and 15:00. Every pick must be out by 15:15. Zerodha also squares off MIS positions at
    about 15:20.
+
+## When Kite does not answer or says no (25 Dec 2026)
+
+- **The stop order is refused:** tried 3 times, 2 seconds apart, then the pick is sold. A price already at the stop is
+  sold at once. The pick counts in the daily loss limit and keeps its exit time all along.
+- **No answer (a timeout):** the order may or may not be at the exchange, so nothing is sent again. The server looks for
+  the order's own tag in Kite's list; not there after 10 seconds, a stop or sell is sent again; a buy is given up after
+  60 seconds and never resent. This also works after a restart.
+- **A cancel fails:** the server waits, trying every 2 seconds, and sells only once Kite shows the stop cancelled.
+- A sale still not done after 60 seconds sends one phone alert ("check Kite now"). From 15:20 the server places no new
+  sell: Zerodha squares off by itself then.
 
 ## Good to know
 

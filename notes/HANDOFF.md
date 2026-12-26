@@ -487,3 +487,11 @@ From 5 Nov (this part of the session):
   winners (10:35, 11:25, 13:25, the last -64 points) were under 18 points of expected move; the two bought were in the
   18-19 band. Minimum 21 or 25: Rs0 today; since 16 Dec owner's 18|1 -Rs3,279, 21|1 -1,195, 25|1 -951. No change made
   (one day; the 29 Dec review judges the minimum).
+- 25-26 Dec 2026 (holiday): code review asked by the owner. The order server lost track of orders when Kite refused a
+  stop, did not answer, or did not cancel: a pick could be left with no stop, no exit and Rs0 in the loss limit, or be
+  sold twice. Never seen in real trading; reproduced on a fake Kite. Fixed (server/README.md, "When Kite does not answer
+  or says no"). Stress test, 1,000 random days with 5-50% of Kite calls failing: the old server sold more than it held
+  on 82 days and still held an option at the end on 86; the new one on none. No strategy change in the code. Owner's
+  setting back to AUTO_MIN_SIZE=25 (18 from 15 Dec; since 16 Dec 18 made -Rs3,279 in the shadow book, 25 -Rs951); the
+  trend switch stays on; the 29 Dec review still compares both. Not done yet: a network error loses the server's own
+  lean for that candle; 10 wrong passcodes lock the owner out too; the Money page's request has no time limit.
