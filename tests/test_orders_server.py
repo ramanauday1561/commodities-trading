@@ -559,7 +559,7 @@ class NoAnswer(Engine_):
 
 
 class Http(unittest.TestCase):
-    def test_passcode_and_lockout(self):
+    def test_passcode_and_no_lockout(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         c = Clock()
@@ -578,9 +578,9 @@ class Http(unittest.TestCase):
                 return err.code, None
         status, body = get(code)
         self.assertEqual((status, body["kite"], body["limits"]["max_lots"]), (200, False, 2))
-        for _ in range(10):
-            self.assertEqual(get("wrong")[0], 401)
-        self.assertEqual(get(code)[0], 401)                      # locked for an hour after 10 wrong
+        for bad in ["wrong"] * 12 + ["", code[:-1], code + "p"]:
+            self.assertEqual(get(bad)[0], 401)
+        self.assertEqual(get(code)[0], 200)                      # wrong ones never keep the owner out
 
 
 class Charges(unittest.TestCase):
@@ -955,6 +955,34 @@ class Local(unittest.TestCase):
         self.assertEqual(self.e.state["trades"][0]["lean_info"], {"size": 26.4, "typical": 21.0, "from": "server"})
         bars = self.seen[0][self.c.dt.date()]
         self.assertEqual([str(i)[11:16] for i in bars.index], ["09:55", "10:00"])     # the forming 10:05 bar is left out
+
+    def test_a_network_error_does_not_lose_the_lean(self):
+        """26 Dec 2026: the candle was marked done before Kite was asked, so one error lost its lean."""
+        self.k.prices["NIFTY26N0924500PE"] = (80.0, 79.5, 80.5)
+        bars, asked = [["2026-11-06T10:00:00+0530", 1, 2, 0.5, 1.6, 0]], []
+
+        def history5(tok, a, b):
+            asked.append(self.c.t)
+            if len(asked) == 1:
+                raise osv.KiteUnsure("no answer from Kite (TimeoutError)")
+            return bars
+        self.k.history5 = history5
+        loc = osv.LocalLeans(self.e, os.path.join(self.tmp.name, "model"), download=self.files.__getitem__, lean=self.lean)
+        a = osv.Auto(self.e, fetch=lambda: None, clock=self.c.clock, local=loc)
+        self.c.dt = self.c.dt.replace(minute=5, second=20)
+        for _ in range(20):                                                      # 40 seconds of the 2-second loop
+            a.tick()
+            self.c.t += 2
+        self.assertEqual(asked, [1000.0, 1000.0 + osv.LOCAL_WAIT])               # once more, after a pause, then no more
+        self.assertEqual(len(self.e.state["trades"]), 1)                         # bought, and only once
+
+    def test_a_lean_is_tried_a_few_times_only(self):
+        loc = osv.LocalLeans(self.e, os.path.join(self.tmp.name, "model"), download=self.files.__getitem__, lean=lambda *a, **k: self.seen.append(1))
+        self.c.dt = self.c.dt.replace(minute=5, second=20)
+        for _ in range(45):
+            self.assertIsNone(loc.check())
+            self.c.t += 2
+        self.assertEqual(len(self.seen), osv.LOCAL_TRIES)
 
     def test_a_model_trained_on_today_is_not_used(self):
         self.files["nextcandle-meta.json"] = json.dumps({"trained_until": "2026-11-06"}).encode()
