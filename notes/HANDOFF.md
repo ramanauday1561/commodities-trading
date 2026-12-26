@@ -493,5 +493,10 @@ From 5 Nov (this part of the session):
   or says no"). Stress test, 1,000 random days with 5-50% of Kite calls failing: the old server sold more than it held
   on 82 days and still held an option at the end on 86; the new one on none. No strategy change in the code. Owner's
   setting back to AUTO_MIN_SIZE=25 (18 from 15 Dec; since 16 Dec 18 made -Rs3,279 in the shadow book, 25 -Rs951); the
-  trend switch stays on; the 29 Dec review still compares both. Not done yet: a network error loses the server's own
-  lean for that candle; 10 wrong passcodes lock the owner out too; the Money page's request has no time limit.
+  trend switch stays on; the 29 Dec review still compares both.
+- 26 Dec 2026 (Saturday): the review's smaller points, asked by the owner. The server tries a lean 3 times, 10 s apart
+  (one network error lost it before). No passcode lock-out any more: 10 wrong ones refused the right one too, also for
+  "Stop everything", and one typo did it in 30 seconds; the passcode has 240 random bits. Pages: every read has a time
+  limit (UI.server in ui.js, until() in fresh.js); Money stayed on "Loading..." when GitHub or the server hung
+  (reproduced; the likely cause of 18 Dec's blank page, not proven). Next 10 says "your server's minimum" only while
+  AUTO_MIN_SIZE is 25. Seen, not changed: the * phone alert names the at-the-money strike, the server buys two out.
