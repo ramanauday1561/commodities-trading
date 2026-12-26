@@ -1048,6 +1048,7 @@ MODEL_URL = "https://raw.githubusercontent.com/ramanauday1561/commodities-tradin
 MODEL_FILES = ("nextcandle-model.txt", "nextcandle-size.txt", "nextcandle-meta.json")
 LEAN_TOKENS = {"^NSEI": 256265, "^NSEBANK": 260105, "^INDIAVIX": 264969}
 LOCAL_FROM, LOCAL_UNTIL = 15, 120                # seconds after a 10-minute boundary: Kite's 5-minute bar has closed
+LOCAL_TRIES, LOCAL_WAIT = 3, 10                  # tries at one lean; seconds between them (26 Dec 2026)
 
 
 class LocalLeans:
@@ -1060,6 +1061,7 @@ class LocalLeans:
 
     def __init__(self, engine, model_dir, download=None, lean=None):
         self.engine, self.dir, self.done, self.model_day = engine, model_dir, set(), None
+        self.tries = {}                         # {(day, boundary): (how many, when to try again)}
         self.download = download or (lambda name: urllib.request.urlopen(MODEL_URL + name, timeout=20).read())
         self.lean = lean
 
@@ -1114,8 +1116,16 @@ class LocalLeans:
         today = now.date().isoformat()
         if not b or (today, b) in self.done or not e.kite or now.weekday() >= 5:
             return None
-        self.done.add((today, b))
+        # 26 Dec 2026: one network error used to lose this candle's lean here. Now a failed try, or a candle Kite does
+        # not list yet, is tried again (LOCAL_TRIES in all, so the loop that watches open picks is not held up for long)
+        n, again = self.tries.get((today, b), (0, 0))
+        if e.clock() < again:
+            return None
+        self.tries = {(today, b): (n + 1, e.clock() + LOCAL_WAIT)}
+        if n + 1 >= LOCAL_TRIES:
+            self.done.add((today, b))
         if not self._model(today):
+            self.done.add((today, b))
             return None
         if self.lean is None:
             import nextcandle
@@ -1123,6 +1133,7 @@ class LocalLeans:
         out = self.lean(self.dir, now, get=self._get(now))
         if not out:
             return None
+        self.done.add((today, b))
         print(f"local lean {out['at']} {out['lean']}{' (star)' if out.get('confident') else ''}, expected {out.get('size', '?')} pts", flush=True)
         return {"date": today, "leans": [{**{x: out[x] for x in ("at", "lean", "confident", "size", "typical", "er", "since_open", "k")
                                              if x in out},
