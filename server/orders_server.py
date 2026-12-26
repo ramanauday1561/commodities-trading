@@ -19,7 +19,8 @@ lose is what it paid); intraday (MIS), so Zerodha also squares off anything left
 
 Privacy: the picks, orders and P&L stay on this server (its own disk) and your phone; nothing is written to the
 repository or printed with prices in the logs. The phone talks to the server over HTTPS (Caddy, a certificate for
-<ip>.sslip.io) with a long passcode made at setup; 10 wrong passcodes in an hour lock the API for an hour.
+<ip>.sslip.io) with a long passcode made at setup (240 random bits: it cannot be guessed, so there is no lock-out that
+a stranger, or a mistyped passcode on the phone, could use to keep the owner out).
 The day's Kite access token comes from the morning login as before (the kite-session branch, encrypted with the API
 secret, which this server also holds).
 
@@ -1230,20 +1231,14 @@ class Session:
 
 
 class Guard:
-    """The passcode check: constant-time compare; 10 failures in an hour lock the API for an hour."""
+    """The passcode check, in constant time. Until 26 Dec 2026 ten wrong ones in an hour refused the right one too, so
+    anyone could lock the owner out of "Stop everything" (and one typo did it in 30 seconds: the page asks every 3)."""
 
-    def __init__(self, passcode, clock=time.time):
-        self.passcode, self.clock, self.fails = passcode.encode(), clock, []
+    def __init__(self, passcode):
+        self.passcode = passcode.encode()
 
     def ok(self, given):
-        now = self.clock()
-        self.fails = [t for t in self.fails if now - t < 3600]
-        if len(self.fails) >= 10:
-            return False
-        if given and hmac.compare_digest(given.encode(), self.passcode):
-            return True
-        self.fails.append(now)
-        return False
+        return bool(given) and hmac.compare_digest(given.encode(), self.passcode)
 
 
 def handler(engine, guard, origin, history_path=None, login=None):
@@ -1270,7 +1265,7 @@ def handler(engine, guard, origin, history_path=None, login=None):
             h = self.headers.get("Authorization", "")
             if guard.ok(h[7:] if h.startswith("Bearer ") else ""):
                 return True
-            self._send(401, {"error": "wrong passcode (10 wrong in an hour lock the server for an hour)"})
+            self._send(401, {"error": "wrong passcode"})
             return False
 
         def do_GET(self):

@@ -559,7 +559,7 @@ class NoAnswer(Engine_):
 
 
 class Http(unittest.TestCase):
-    def test_passcode_and_lockout(self):
+    def test_passcode_and_no_lockout(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         c = Clock()
@@ -578,9 +578,9 @@ class Http(unittest.TestCase):
                 return err.code, None
         status, body = get(code)
         self.assertEqual((status, body["kite"], body["limits"]["max_lots"]), (200, False, 2))
-        for _ in range(10):
-            self.assertEqual(get("wrong")[0], 401)
-        self.assertEqual(get(code)[0], 401)                      # locked for an hour after 10 wrong
+        for bad in ["wrong"] * 12 + ["", code[:-1], code + "p"]:
+            self.assertEqual(get(bad)[0], 401)
+        self.assertEqual(get(code)[0], 200)                      # wrong ones never keep the owner out
 
 
 class Charges(unittest.TestCase):
