@@ -38,7 +38,7 @@
   .hrow code { font-size:11.5px; background:rgba(75,83,32,.1); padding:1px 4px; border-radius:4px; overflow-wrap:anywhere; }
 </style>
 <link rel="stylesheet" href="kit.css?v=1">
-<script src="ui.js?v=1"></script>
+<script src="ui.js?v=2"></script>
 <script src="fresh.js"></script>
 </head>
 <body>
@@ -189,8 +189,8 @@ async function health() {
   const srv = get('ordersUrl'), code = get('ordersCode');
   const [vr, gr, st, live, dh, os] = await Promise.all([vpsJSON('runner.json'), githubJSON('runner.json'), siteJSON('status.json'),
     siteJSON('live-nifty.json'), siteJSON('data-health.json'),
-    srv && code ? fetch(srv.replace(/\/+$/, '') + '/api/state', { cache: 'no-store', headers: { Authorization: 'Bearer ' + code } })
-      .then(r => r.ok ? r.json() : { error: `answered ${r.status}` }).catch(() => ({ error: 'cannot be reached' })) : null].map(p => Promise.resolve(p).catch(() => null)));
+    srv && code ? UI.server(srv, code, '/api/state')
+      .catch(e => ({ error: e.slow ? 'took too long to answer' : e instanceof TypeError ? 'cannot be reached' : `said: ${e.message}` })) : null].map(p => Promise.resolve(p).catch(() => null)));
   const open = live && live.date === today && live.status === 'open';
   const rows = [];
   const row = (state, title, text) => rows.push({ state, title, text });

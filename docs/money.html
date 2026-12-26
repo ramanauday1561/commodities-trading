@@ -37,7 +37,7 @@
   a { color:var(--text); }
 </style>
 <link rel="stylesheet" href="kit.css?v=1">
-<script src="ui.js?v=1"></script>
+<script src="ui.js?v=2"></script>
 <script src="fresh.js"></script>
 </head>
 <body>
@@ -117,9 +117,7 @@ function draw(m) {
 // charges) read against nine years of the same rule (ui.js dayVsBacktest, star-days.json)
 async function vsBacktest() {
   try {
-    const [r, t] = await Promise.all([fetch(srv.replace(/\/+$/, '') + '/api/state', { cache: 'no-store', headers: { Authorization: 'Bearer ' + code } }), UI.starDays()]);
-    const st = r.ok ? await r.json() : null;
-    if (!st) return;
+    const [st, t] = await Promise.all([UI.server(srv, code, '/api/state'), UI.starDays()]);
     $('exec').innerHTML = execSec(st.execution);
     shadowSec(st.settings).then(h => { $('shadow').innerHTML = h; }).catch(() => {});
     if (!t) { $('vs').innerHTML = skippedNote(st.auto_skipped || []); return; }
@@ -199,21 +197,29 @@ function skippedNote(sk) {
 }
 
 let tradingDays = null;           // finished trading days (next-nifty.json live_record), for the days with no pick
+let shown = null;                 // the figures on the page
+// 26 Dec 2026: asked for beside the money, never before it (the page stayed blank while GitHub was slow)
+function askTradingDays() {
+  if (tradingDays) return;
+  siteJSON('next-nifty.json').then(n => {
+    tradingDays = (n && n.live_record && n.live_record.trading_days) || null;
+    if (tradingDays && shown) draw(shown);
+  }).catch(() => {});
+}
 async function load() {
   if (document.hidden) return;
-  if (!tradingDays) try { const n = await siteJSON('next-nifty.json'); tradingDays = (n && n.live_record && n.live_record.trading_days) || null; } catch (e) {}
   if (!srv || !code) {
     $('today').innerHTML = '<div class="m">Connect your order server on the <a href="orders.html">Orders</a> page first; this page uses the same address and passcode.</div>';
     return;
   }
   try {
-    const r = await fetch(srv.replace(/\/+$/, '') + '/api/money', { cache: 'no-store', headers: { Authorization: 'Bearer ' + code } });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || `server answered ${r.status}`);
-    draw(j);
+    askTradingDays();
+    const j = await UI.server(srv, code, '/api/money');
+    draw(shown = j);
     $('when').textContent = `Updated ${(j.now || '').slice(11, 16)} IST · from Kite`;
     vsBacktest();
   } catch (e) {
+    if (e.slow && shown) { $('when').textContent = `From ${(shown.now || '').slice(11, 16)} IST · the server is slow, trying again`; return; }
     $('today').innerHTML = `<div class="err">${String(e.message).replace(/[&<>]/g, '')}</div>
       <div class="note">${/Kite login/.test(e.message) ? 'Log in on the <a href="kite.html">Kite login</a> page; this page follows within a minute.' : 'Is the order server running? Check the Orders page.'}</div>`;
   }

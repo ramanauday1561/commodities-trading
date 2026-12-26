@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#EDC9AF">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="kit.css?v=1">
-<script src="ui.js?v=1"></script>
+<script src="ui.js?v=2"></script>
 <style>
   :root { --bg:#EDC9AF; --card:#F7E8D8; --text:#2B2F14; --mute:#57532F; --olive:#4B5320; --edge:rgba(75,83,32,0.16);
           --up:#185C3B; --down:#A3261F; --warn:#7A4E00; --tint:rgba(75,83,32,0.07); }
@@ -235,8 +235,7 @@ async function loadReal() {
   let u, c;
   try { u = localStorage.getItem('ordersUrl'); c = localStorage.getItem('ordersCode'); } catch (e) { return null; }
   if (!u || !c) return null;
-  const get = path => fetch(u.replace(/\/+$/, '') + path, { cache: 'no-store', headers: { Authorization: 'Bearer ' + c } })
-    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const get = path => UI.server(u, c, path, 8000).catch(() => null);          // the leans never wait long for it
   const [st, m] = await Promise.all([get('/api/state'), get('/api/money')]);
   if (!st) return null;
   const picks = (st.trades || []).filter(t => t.auto && !t.practice && t.status !== 'not entered').map(t => ({

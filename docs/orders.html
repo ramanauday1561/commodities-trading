@@ -54,7 +54,7 @@
 </style>
 <script src="fresh.js"></script>
 <link rel="stylesheet" href="kit.css?v=1">
-<script src="ui.js?v=1"></script>
+<script src="ui.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -116,9 +116,9 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 let srv = store.get('ordersUrl'), code = store.get('ordersCode'), chain = null, entryNow = true, state = null, busy = false;
 
 async function api(path, body) {
-  const r = await fetch(srv.replace(/\/+$/, '') + path, { method: body ? 'POST' : 'GET', cache: 'no-store',
-    headers: { Authorization: 'Bearer ' + code, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined });
+  if (!body) return UI.server(srv, code, path, 30000);              // reading: at most 30 s. A buy or a sell is never cut short
+  const r = await fetch(srv.replace(/\/+$/, '') + path, { method: 'POST', cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + code, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `server answered ${r.status}`);
   return j;

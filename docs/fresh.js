@@ -12,11 +12,15 @@
   let sha = null, etag = null, checked = 0, pending = null;
   try { const k = JSON.parse(sessionStorage.getItem('siteData') || '{}'); sha = k.sha || null; etag = k.etag || null; } catch (e) {}
 
+  // 26 Dec 2026: no request waits for ever (the signal also covers reading the answer), so a stuck connection cannot
+  // hold a page blank: it goes on to the next source, and the page asks again within 30 seconds
+  function until(ms) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }
+
   async function check() {
     try {
       const h = { Accept: 'application/vnd.github.sha' };
       if (etag) h['If-None-Match'] = etag;
-      const r = await fetch(`https://api.github.com/repos/${REPO}/commits/site-data`, { headers: h, cache: 'no-store' });
+      const r = await fetch(`https://api.github.com/repos/${REPO}/commits/site-data`, { headers: h, cache: 'no-store', signal: until(6000) });
       if (r.ok) {
         const s = (await r.text()).trim();
         if (/^[0-9a-f]{40}$/.test(s)) {
@@ -61,7 +65,7 @@
     const urls = [...(s ? [RAW + s + '/' + name] : []), RAW + 'site-data/' + name, ...(site ? ['data/' + name + '?t=' + Date.now()] : [])];
     for (const u of urls) {
       try {
-        const r = await fetch(u, { cache: u.startsWith('data/') ? 'no-store' : 'default' });
+        const r = await fetch(u, { cache: u.startsWith('data/') ? 'no-store' : 'default', signal: until(15000) });
         if (r.ok) return r;
       } catch (e) { /* next */ }
     }
@@ -112,7 +116,7 @@
   window.githubJSON = async name => {
     const s = await latest();
     for (const u of [...(s ? [RAW + s + '/' + name] : []), RAW + 'site-data/' + name]) {
-      try { const r = await fetch(u); if (r.ok) return r.json(); } catch (e) { /* next */ }
+      try { const r = await fetch(u, { signal: until(15000) }); if (r.ok) return await r.json(); } catch (e) { /* next */ }
     }
     return null;
   };

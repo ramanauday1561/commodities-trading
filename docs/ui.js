@@ -54,6 +54,20 @@
   // Today vs the backtest (16 Nov 2026): one day of automatic * picks read against nine years of the same rule
   // (star-days.json from scripts/star_days.py: per number of picks, the day's Rs after costs, 20 quantiles)
   let days = null;
+  // 26 Dec 2026: one question to the owner's order server, answered within ms or an error (it could hang for ever and
+  // leave Money blank). Reading only: buying, selling and "Stop everything" (orders.html) are never cut short
+  const server = async (srv, code, path, ms = 20000) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try {
+      const r = await fetch(srv.replace(/\/+$/, '') + path, { cache: 'no-store', signal: c.signal, headers: { Authorization: 'Bearer ' + code } });
+      const j = await r.json().catch(e => { if (c.signal.aborted) throw e; return {}; });
+      if (!r.ok) throw new Error(j.error || `server answered ${r.status}`);
+      return j;
+    } catch (e) {
+      if (!c.signal.aborted) throw e;
+      throw Object.assign(new Error('The order server took too long to answer. Trying again.'), { slow: true });
+    } finally { clearTimeout(t); }
+  };
   const starDays = () => days || (days = fetch('star-days.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null));
   const rsk = x => `${x > 0 ? '+' : x < 0 ? '−' : ''}₹${Math.abs(Math.round(x)).toLocaleString('en-IN')}`;
   function dayVsBacktest(n, net, t, sofar) {
@@ -74,5 +88,5 @@
         <b class="${cls(b.p10)}">${rsk(b.p10)}</b> and <b class="${cls(b.p90)}">${rsk(b.p90)}</b>; ${Math.round(b.up_share * 100)}% of them were up.
         Over all ★ picks the average was <b class="${cls(t.per_trade)}">${rsk(t.per_trade)}</b> a pick: read one day against that, not on its own.</div>`;
   }
-  window.UI = { ico, sec, tile, pill, alert: alertBox, starDays, dayVsBacktest, star: `<svg class="k-ico k-star" viewBox="0 0 24 24" aria-label="star">${P.star}</svg>` };
+  window.UI = { ico, sec, tile, pill, alert: alertBox, starDays, server, dayVsBacktest, star: `<svg class="k-ico k-star" viewBox="0 0 24 24" aria-label="star">${P.star}</svg>` };
 })();
