@@ -108,6 +108,20 @@ jobs:
           bash scripts/store.sh pull futures-data fut
           python -u scripts/futures_data.py update fut
           bash scripts/store.sh push futures-data fut
+      - name: NIFTY's 11 heaviest stocks, 5-minute with volume, from Kite (mode "kitestocks"; a valid login; stocks-data branch)
+        if: github.event.inputs.mode == 'kitestocks' && matrix.key == 'nifty'
+        env:
+          KITE_API_KEY: ${{ secrets.KITE_API_KEY }}
+          KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
+          KITE_DIR: kite
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          pip install -q cryptography
+          bash scripts/store.sh pull kite-session kite
+          bash scripts/store.sh pull stocks-data stocks
+          python -u scripts/stock_data.py update stocks
+          bash scripts/store.sh push stocks-data stocks --squash
       - name: NIFTY futures for mode "futures" (the futures-data branch)
         if: github.event.inputs.mode == 'futures' && matrix.key == 'nifty'
         env:
@@ -188,5 +202,5 @@ jobs:
           INTRADAY_DIR: intra
           OPTIONS_DIRS: opt/p0,opt/p1,opt/p2,opt/p3
           OPTLIVE_DIR: optlive
-        if: github.event.inputs.mode != 'intradata' && github.event.inputs.mode != 'dukafetch' && github.event.inputs.mode != 'optdata' && github.event.inputs.mode != 'nextreplay' && github.event.inputs.mode != 'kitecheck' && github.event.inputs.mode != 'kitecompare' && github.event.inputs.mode != 'kiteoptions' && github.event.inputs.mode != 'kiterepair' && github.event.inputs.mode != 'kitepositions' && github.event.inputs.mode != 'kitefutures' && github.event.inputs.mode != 'kitepaper'
+        if: github.event.inputs.mode != 'intradata' && github.event.inputs.mode != 'dukafetch' && github.event.inputs.mode != 'optdata' && github.event.inputs.mode != 'nextreplay' && github.event.inputs.mode != 'kitecheck' && github.event.inputs.mode != 'kitecompare' && github.event.inputs.mode != 'kiteoptions' && github.event.inputs.mode != 'kiterepair' && github.event.inputs.mode != 'kitepositions' && github.event.inputs.mode != 'kitefutures' && github.event.inputs.mode != 'kitestocks' && github.event.inputs.mode != 'kitepaper'
         run: python -u scripts/experiment.py ${{ matrix.key }} ${{ github.event.inputs.test_days || 750 }} 2 ${{ github.event.inputs.mode || 'variants' }}
