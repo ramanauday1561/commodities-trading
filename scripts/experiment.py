@@ -214,6 +214,7 @@ STUDIES = {
     "starrbi": ("star_rbi_study", "main"),
     "starmin3": ("star_min3_study", "main"),
     "starminscan": ("star_minscan_study", "main"),
+    "starh30": ("star_h30_study", "main"),
     "stardaystop": ("star_daystop_study", "main"),
     "starhold": ("star_hold_study", "main"),
     "starrules": ("star_rules_study", "main"),
