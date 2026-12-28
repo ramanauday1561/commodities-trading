@@ -493,3 +493,10 @@ stop, at most 2 open), each model the average of 5 training seeds. Rs a lot a da
 +34.7; since 2022 +86.9 vs +53.1; better in 4 of 7 years (need 5). Right 52.8% vs 51.6% of the picks, yet it earns
 less. Kite's real candles since 4 Nov: +Rs18,482-27,565 vs +Rs3,690-10,284 by seed. DOES NOT PASS. Also seen: 2024 makes
 most of today's model's nine-year result (+376.7 a day; 2025 -127.3).
+
+Experiment mode "bigstocks" (29 Dec 2026, big_stocks_study.py, asked by the owner): 11 inputs from NIFTY's 11 heaviest
+stocks (5-minute candles with volume from Kite since Feb 2015, mode "kitestocks", stocks-data branch): their moves
+against NIFTY's, how many rise, their volume. Owner's settings, average of 5 seeds, Rs a lot a day 2017-2026: today's
++44.3, with the stocks +49.3 (90% range of the difference -17.0 to +28.3), better in 3 of 7 years (need 5). The size
+model's error is 0.3% smaller (need 2%). All leans right 51.3% both ways. Real option candles since 4 Nov: +Rs20,326 vs
+today's +Rs22,697. The same picks in NIFTY futures lose either way (-Rs33 vs -Rs79 a day). NEITHER RULE PASSES.

@@ -27,6 +27,21 @@ right over 10 and 30 minutes, the 90% range of the difference, Kite's real optio
 the new inputs are used, and the same picks as one lot of NIFTY futures held 30 minutes with no stop (0.04% a round
 trip, futures_study). The 11 stocks are today's heavyweights; picking them with hindsight can only flatter STOCKS.
 Nothing changes on the server by this study.
+
+Data rule, set after the download and before the run: a stock's day is left out when more than a tenth of its candles
+have no volume (Kite's feed was frozen: 0-14 days a stock, in 2015 and on 10 Jul 2017).
+
+RESULT (run 29 Dec 2026 locally on the data branches; 2,461 days, 2017-01-02 to 2026-12-28): NEITHER RULE PASSES.
+  1. PICKS, Rs a lot a day: BASE +44.3 (since 2022 +86.9), STOCKS +49.3 (+102.2): +5.0 on average (90% range -17.0 to
+     +28.3), halves -13.5 / +22.3, better in 3 of 7 years (need 5). All of the gain is 2025 (-30.5 vs -127.3) and 2024
+     (+394.9 vs +376.7); worse in 2021, 2022, 2023 and 2026. DIR: +47.8, 4 of 7 years, fails too.
+  2. SIZE: average error 7.840 points vs 7.863, 0.3% smaller (need 2%), 8 of 10 years.
+  Right (5 seeds): every lean over 10 minutes 51.3% vs 51.3%; * leans 53.0% vs 53.3%; the picks over 30 minutes 53.2%
+    vs 51.6%. The new inputs take 33% of the direction model's splits and add nothing to its 10-minute score: noise.
+  Kite's real option candles since 4 Nov (models trained before 2026), average of the seeds: BASE +Rs22,697, STOCKS
+    +Rs20,326, DIR +Rs15,888.
+  The same picks as one lot of NIFTY futures for 30 minutes, no stop: BASE -Rs79 a day, STOCKS -Rs33, DIR -Rs40; 2025
+    -Rs789 / -673 / -765 a day. Futures lose with or without the stocks.
 """
 import json
 import os
