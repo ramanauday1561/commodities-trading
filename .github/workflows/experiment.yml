@@ -142,7 +142,7 @@ jobs:
           python -u scripts/options_live.py backfill optlive
           bash scripts/store.sh push options-live optlive
       - name: 5-minute candle history (modes "intradata", "intrarules", "history", "longsignal", "nextcandle", "minute", "options", "nextreplay"; intraday-data branch)
-        if: contains(fromJSON('["intradata", "intrarules", "history", "longsignal", "nextcandle", "minute", "options", "shortopt", "straddle2022", "movesize", "movesizekite", "nextreplay", "leanfilters", "starhold", "starrules", "startarget", "starsize", "starstreak", "starrel", "starstop", "startrend", "stargrace", "starlate", "orb", "starmin", "starfed", "starmin3", "starminscan", "starh30", "starrbi", "stardaystop"]'), github.event.inputs.mode) && matrix.key == 'nifty'
+        if: contains(fromJSON('["intradata", "intrarules", "history", "longsignal", "nextcandle", "minute", "options", "shortopt", "straddle2022", "movesize", "movesizekite", "nextreplay", "leanfilters", "starhold", "starrules", "startarget", "starsize", "starstreak", "starrel", "starstop", "startrend", "stargrace", "starlate", "orb", "starmin", "starfed", "starmin3", "starminscan", "starh30", "bigstocks", "starrbi", "stardaystop"]'), github.event.inputs.mode) && matrix.key == 'nifty'
         env:
           PYTHONPATH: scripts
           GH_TOKEN: ${{ github.token }}
@@ -151,12 +151,13 @@ jobs:
           python -u scripts/intraday_data.py update intra
           bash scripts/store.sh push intraday-data intra
       - name: Kite's saved option quotes for mode "leanfilters" (options-live branch; the real pricing of an option)
-        if: (github.event.inputs.mode == 'leanfilters' || github.event.inputs.mode == 'straddle2022' || github.event.inputs.mode == 'starhold' || github.event.inputs.mode == 'starrules' || github.event.inputs.mode == 'startarget' || github.event.inputs.mode == 'starsize' || github.event.inputs.mode == 'starstreak' || github.event.inputs.mode == 'starrel' || github.event.inputs.mode == 'starstop' || github.event.inputs.mode == 'startrend' || github.event.inputs.mode == 'stargrace' || github.event.inputs.mode == 'starlate' || github.event.inputs.mode == 'orb' || github.event.inputs.mode == 'starmin' || github.event.inputs.mode == 'starfed' || github.event.inputs.mode == 'starmin3' || github.event.inputs.mode == 'starminscan' || github.event.inputs.mode == 'starh30' || github.event.inputs.mode == 'starrbi' || github.event.inputs.mode == 'stardaystop') && matrix.key == 'nifty'
+        if: (github.event.inputs.mode == 'leanfilters' || github.event.inputs.mode == 'straddle2022' || github.event.inputs.mode == 'starhold' || github.event.inputs.mode == 'starrules' || github.event.inputs.mode == 'startarget' || github.event.inputs.mode == 'starsize' || github.event.inputs.mode == 'starstreak' || github.event.inputs.mode == 'starrel' || github.event.inputs.mode == 'starstop' || github.event.inputs.mode == 'startrend' || github.event.inputs.mode == 'stargrace' || github.event.inputs.mode == 'starlate' || github.event.inputs.mode == 'orb' || github.event.inputs.mode == 'starmin' || github.event.inputs.mode == 'starfed' || github.event.inputs.mode == 'starmin3' || github.event.inputs.mode == 'starminscan' || github.event.inputs.mode == 'starh30' || github.event.inputs.mode == 'bigstocks' || github.event.inputs.mode == 'starrbi' || github.event.inputs.mode == 'stardaystop') && matrix.key == 'nifty'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           bash scripts/store.sh pull options-live optlive
           bash scripts/store.sh pull scoreboard store          # mode starrules: the * leans the page published
+          if [ '${{ github.event.inputs.mode }}' = bigstocks ]; then bash scripts/store.sh pull stocks-data stocks; fi
       - name: Overnight history for modes "longsignal" and "options" (the four overnight-* branches)
         if: (github.event.inputs.mode == 'longsignal' || github.event.inputs.mode == 'options' || github.event.inputs.mode == 'futures') && matrix.key == 'nifty'
         env:
