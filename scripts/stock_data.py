@@ -86,12 +86,15 @@ def update(d, now=None, history=None, instruments=None, pause=2):
     return out
 
 
-def load(d, sym):
-    """The stock's candles as Open, High, Low, Close, Volume by datetime (IST, naive)."""
+def load(d, sym, max_frozen=0.1):
+    """The stock's candles as Open, High, Low, Close, Volume by datetime (IST, naive), without the days Kite's feed was
+    frozen: more than a tenth of the candles with no volume (24 Apr 2015: Infosys stands at 2,044 all day, from 509)."""
     files = sorted(glob.glob(os.path.join(d, sym, "*.csv.gz")))
     if not files:
         return pd.DataFrame(columns=["Open", "High", "Low", "Close", "Volume"], dtype=float)
     df = pd.concat([pd.read_csv(f, parse_dates=["datetime"]) for f in files]).set_index("datetime")
+    day = df.index.normalize()
+    df = df[(df["volume"] == 0).groupby(day).transform("mean") <= max_frozen]
     return df.rename(columns=str.capitalize)
 
 

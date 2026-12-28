@@ -30,6 +30,13 @@ class StockDataTest(unittest.TestCase):
             self.assertEqual(x["Volume"].iloc[0], 100.0)
             self.assertEqual(sd.update(d, self.now, candles, lambda: LIST)["HDFCBANK"], 0)
 
+    def test_a_frozen_day_is_left_out(self):
+        with tempfile.TemporaryDirectory() as d:
+            rows = [(datetime(2015, 4, day, 9, 15, tzinfo=sd.IST) + timedelta(minutes=5 * i), 1.0, 1.0, 1.0, 1.0,
+                     0.0 if day == 24 and i > 1 else 50.0) for day in (23, 24) for i in range(20)]
+            sd.save(d, "INFY", rows)
+            self.assertEqual(sorted(set(sd.load(d, "INFY").index.day)), [23])
+
     def test_a_failure_leaves_no_hole_and_the_next_run_goes_on(self):
         def broken(token, a, b):
             if a.year == 2016:
