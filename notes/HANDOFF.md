@@ -500,3 +500,7 @@ From 5 Nov (this part of the session):
   limit (UI.server in ui.js, until() in fresh.js); Money stayed on "Loading..." when GitHub or the server hung
   (reproduced; the likely cause of 18 Dec's blank page, not proven). Next 10 says "your server's minimum" only while
   AUTO_MIN_SIZE is 25. Seen, not changed: the * phone alert names the at-the-money strike, the server buys two out.
+- 28 Dec 2026 (Monday, before the open): the owner added Rs40,000 to Kite for this app alone (Kite showed a Rs40,000
+  payin): APP_CAPITAL 20,000 -> 60,000. A new APP_CAPITAL used to wipe the running result; now the difference is money
+  added ("added" in state.json's "app") and the result, its start date and the days stay. 1 lot a pick, 2 open picks
+  and the Rs3,000 daily loss limit are unchanged. The other app's own spending is not controlled from here.
