@@ -513,3 +513,7 @@ From 5 Nov (this part of the session):
   against 21 Dec because Yahoo's series had no 22 Dec. todaycall.resolve() now scores finished days again on every run
   and waits when the session before is missing. On the 50 days stored: 17 closes corrected, 4 close calls change
   (9 and 23 Dec to wrong, 14 and 15 Dec to right), still 24 of 50; gap calls 35 of 50. No orders or leans are touched.
+- 28-29 Dec 2026: the owner asked how the Next 10 models work and for improvements. Two studies, both fail: **starh30**
+  (direction trained on 30 minutes) and **bigstocks** (11 heavy stocks as inputs; history in the stocks-data branch).
+  2024 makes about 85% of today's model's nine-year profit and 2025 lost, so differences of a few rupees a day between
+  settings mean little. Not tried: futures volume and option positions (5-minute data only since 4 Nov 2026).
