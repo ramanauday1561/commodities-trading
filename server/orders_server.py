@@ -223,13 +223,20 @@ class Engine:
     # ------------------------------------------------------------------ this app's own money (APP_CAPITAL)
     # 17 Nov 2026 (asked by the owner): the Kite wallet is shared with another app, so this server may use only its own
     # money: APP_CAPITAL rupees (17,062.60 when set) plus what its real picks have made or lost since, after charges;
-    # a pick is refused when its cost would go past what is left. The running total survives new days; a new
-    # APP_CAPITAL starts it again from zero. 0 or unset: no cap (Kite's own funds are the only limit).
+    # a pick is refused when its cost would go past what is left. The running total survives new days and, since
+    # 28 Dec 2026, a new APP_CAPITAL: the difference is money added (or taken out), never a fresh start. 0 or unset: no
+    # cap (Kite's own funds are the only limit); a cap after that starts from zero.
     def _app(self):
         cap = float(self.limits.get("capital") or 0)
         a = self.state.get("app") or {}
         if a.get("base") != cap:
-            a = {"base": cap, "realized": 0.0, "since": self.now().isoformat(timespec="seconds")}
+            now = self.now().isoformat(timespec="seconds")
+            if a.get("base") and cap:
+                a = {**a, "base": cap, "added": (a.get("added") or []) + [{"d": now[:10], "rs": round(cap - a["base"], 2)}]}
+            else:
+                a = {"base": cap, "realized": 0.0, "since": now}
+            self.state["app"] = a
+            self.save()
         self.state["app"] = a
         return a
 
@@ -257,6 +264,7 @@ class Engine:
         open_pnl = sum(self._pnl(t) for t in live)
         # 17 Nov 2026 (owner: "show only this app's money"): the Money page reads these instead of Kite's whole account
         return {"capital": a["base"], "realized": round(a["realized"], 2), "since": a["since"], "in_use": round(in_use, 2),
+                "added": a.get("added") or [],
                 "free": round(a["base"] + a["realized"] - in_use, 2),
                 "start_today": round(a["base"] + a["realized"] - today_closed, 2),
                 "today": {"net": round(today_closed + open_pnl, 2), "closed": round(today_closed, 2), "open": round(open_pnl, 2),

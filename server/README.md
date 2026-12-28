@@ -182,7 +182,8 @@ APP_CAPITAL=17062.60
 ```
 The server then uses only that much plus what its own real picks make or lose from then on (after charges; practice
 picks do not count). A pick whose cost would go past what is left is refused ("more than this app's money left"). The
-running total survives new days; changing APP_CAPITAL starts it again. The Orders and Money pages show "this app's money
+running total survives new days. To add money, raise APP_CAPITAL by that amount and restart: the result so far is kept
+(28 Dec 2026; before that a change started it again). To start from zero, set it to 0, restart, then set the new amount. The Orders and Money pages show "this app's money
 left". Without the line there is no cap.
 
 ## Every day

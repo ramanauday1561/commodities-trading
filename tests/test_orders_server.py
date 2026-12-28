@@ -153,7 +153,17 @@ class Engine(Engine_):
         self.assertEqual(self.e.view()["app_money"]["realized"], net)
         self.assertEqual(self.e.view()["app_money"]["start_today"], round(7000 + net, 2))
         self.assertEqual(self.e.view()["app_money"]["days"], [{"d": "2026-11-06", "net": net, "picks": 1}])   # the first day kept
-        self.e.limits["capital"] = 9000.0                    # a new APP_CAPITAL starts again
+        self.e.limits["capital"] = 9000.0                    # money added: on top of the result so far, once
+        self.e.view()
+        m = self.e.view()["app_money"]
+        self.assertEqual((m["capital"], m["realized"], m["free"], m["now"]), (9000.0, net, round(9000 + net, 2), round(9000 + net, 2)))
+        self.assertEqual(m["added"], [{"d": "2026-11-09", "rs": 2000.0}])
+        self.assertEqual((m["since"][:10], m["days"]), ("2026-11-06", [{"d": "2026-11-06", "net": net, "picks": 1}]))
+        with open(self.e.path) as f:                         # kept on disk: a restart does not add it again
+            self.assertEqual(json.load(f)["app"]["added"], m["added"])
+        self.e.limits["capital"] = 0                         # the cap taken off and set again: a fresh start
+        self.assertIsNone(self.e.view()["app_money"])
+        self.e.limits["capital"] = 9000.0
         self.assertEqual(self.e.view()["app_money"]["realized"], 0.0)
 
     def test_no_app_capital_no_cap(self):
