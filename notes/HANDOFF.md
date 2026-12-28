@@ -504,3 +504,12 @@ From 5 Nov (this part of the session):
   payin): APP_CAPITAL 20,000 -> 60,000. A new APP_CAPITAL used to wipe the running result; now the difference is money
   added ("added" in state.json's "app") and the result, its start date and the days stay. 1 lot a pick, 2 open picks
   and the Rs3,000 daily loss limit are unchanged. The other app's own spending is not controlled from here.
+- 28 Dec 2026 (after the close): NIFTY 25,281 open, low 25,164, close 25,351 (+0.28%). No real pick: the four stars were
+  under the owner's 25-point minimum (10:35 up 23.1, 12:05 down 20.4, 12:15 down 20.3, 15:15 up 13.2). At 18 the shadow
+  book has +Rs808 (1,115 + 49 - 356), at 21 +Rs1,115 (estimates, two strikes out, after Rs120 a pick). Leans 17 of 35.
+  With no pick, the #178 order fixes have still not met a real order.
+- Found that day: the 08:57 calls' record was scored at 15:45-16:15 on the last traded price and never again, while
+  the official close (the auction's) came the next morning, up to 179 points away (30 Nov); and 23 Dec was scored
+  against 21 Dec because Yahoo's series had no 22 Dec. todaycall.resolve() now scores finished days again on every run
+  and waits when the session before is missing. On the 50 days stored: 17 closes corrected, 4 close calls change
+  (9 and 23 Dec to wrong, 14 and 15 Dec to right), still 24 of 50; gap calls 35 of 50. No orders or leans are touched.

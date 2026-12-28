@@ -55,6 +55,34 @@ class Calls(unittest.TestCase):
         self.assertEqual(s["gap"]["strong"], {"calls": 1, "hits": 1})
         self.assertEqual(s["close"]["lean"], {"calls": 1, "hits": 0})
 
+    def test_a_day_is_scored_again_on_the_official_close(self):
+        days = pd.to_datetime(["2026-12-08", "2026-12-09"])
+        rec = [{"d": "2026-12-09", "gap": {"direction": "up", "tier": "none"}, "close": {"direction": "down", "tier": "none"}}]
+        nd = pd.DataFrame({"open": [25885.15, 25937.9], "close": [25935.35, 25911.4]}, index=days)
+        tc.resolve(rec, nd, date(2026, 12, 9), datetime(2026, 12, 9, 15, 50))
+        self.assertEqual((rec[0]["result"]["close"], rec[0]["result"]["close_hit"]), (25911.4, True))
+        nd.loc[days[1], "close"] = 25963.35                                          # the closing auction's price
+        tc.resolve(rec, nd, date(2026, 12, 10), datetime(2026, 12, 10, 8, 30))
+        self.assertEqual((rec[0]["result"]["close"], rec[0]["result"]["close_hit"]), (25963.35, False))
+        tc.resolve(rec, nd.iloc[:1], date(2026, 12, 10), datetime(2026, 12, 10, 9, 0))      # the day itself is missing
+        self.assertEqual(rec[0]["result"]["close"], 25963.35)
+
+    def test_a_day_is_not_scored_against_the_wrong_day_before(self):
+        rec = [{"d": "2026-12-23", "gap": {"direction": "up", "tier": "none"}, "close": {"direction": "down", "tier": "none"}}]
+        hole = pd.DataFrame({"open": [25730.15, 25409.6], "close": [25562.55, 25526.0]},
+                            index=pd.to_datetime(["2026-12-21", "2026-12-23"]))                    # no 22 Dec
+        tc.resolve(rec, hole, date(2026, 12, 23), datetime(2026, 12, 23, 16, 0))
+        self.assertNotIn("result", rec[0])
+        hole.loc[pd.Timestamp("2026-12-22")] = [25570.9, 25465.2]
+        tc.resolve(rec, hole.sort_index(), date(2026, 12, 24), datetime(2026, 12, 24, 8, 30))
+        self.assertEqual((rec[0]["result"]["prev_close"], rec[0]["result"]["close_hit"]), (25465.2, False))
+        # a session the calendar does not list (Diwali's evening session) is not a hole
+        rec = [{"d": "2026-12-22", "gap": {"direction": "up", "tier": "none"}, "close": {"direction": "up", "tier": "none"}}]
+        extra = pd.DataFrame({"open": [1.0, 2.0, 3.0], "close": [1.0, 2.0, 3.0]},
+                             index=pd.to_datetime(["2026-12-19", "2026-12-21", "2026-12-22"]))
+        tc.resolve(rec, extra, date(2026, 12, 22), datetime(2026, 12, 22, 16, 0))
+        self.assertEqual(rec[0]["result"]["prev_close"], 2.0)
+
     def test_from_open_signal_is_scored_from_the_open(self):
         nd = pd.DataFrame({"open": [100.0, 101.0, 100.0], "close": [100.0, 99.0, 101.0]},
                           index=pd.to_datetime(["2026-10-12", "2026-10-13", "2026-10-14"]))
