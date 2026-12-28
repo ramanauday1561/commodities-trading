@@ -486,3 +486,10 @@ owner's rule (18+, trend skip, two strikes out, 10% stop, at most 2 open). Nine 
 STOP1 -13.8, STOP2 +5.3 (both worse on average and since 2022). Kite's real candles, 4 Nov - 22 Dec: today +Rs44,299,
 STOP1 +Rs21,516, STOP2 +Rs38,756. They would have saved Rs1,066-1,882 on 22 Dec but cost more on other days: the later
 picks often win the morning's losses back. NONE PASSES.
+
+Experiment mode "starh30" (28 Dec 2026, star_h30_study.py, asked by the owner): the direction model trained on the next
+30 minutes (as long as a pick is held) instead of the next 10, by the owner's settings (25+ points, trend skip, 10%
+stop, at most 2 open), each model the average of 5 training seeds. Rs a lot a day 2017-2026: today's +44.3, 30-minute
++34.7; since 2022 +86.9 vs +53.1; better in 4 of 7 years (need 5). Right 52.8% vs 51.6% of the picks, yet it earns
+less. Kite's real candles since 4 Nov: +Rs18,482-27,565 vs +Rs3,690-10,284 by seed. DOES NOT PASS. Also seen: 2024 makes
+most of today's model's nine-year result (+376.7 a day; 2025 -127.3).

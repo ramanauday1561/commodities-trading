@@ -26,6 +26,18 @@ Pass rule, fixed before the run. H30 may replace H10 for the * leans only if, on
 Reported beside it, not part of the rule: a 90% range for the difference (whole weeks redrawn 2,000 times), each seed
 on its own, how often each is right over 30 minutes, and AGREE (H10's picks that H30 points the same way as). AGREE is
 information only: if it looks good it needs a study of its own. Nothing changes on the server by this study.
+
+RESULT (run 28 Dec 2026 locally on the data branches; 2,461 days, 2017-01-02 to 2026-12-28; b 0.534, a -0.09, premium
+0.82%; average of 5 seeds): DOES NOT PASS.
+  Rs a lot a day: H10 +44.3 (since 2022 +86.9), H30 +34.7 (+53.1). H30 - H10: -9.7 on average (90% range -41.7 to
+    +20.2), halves +7.5 / -30.2, since 2022 -33.9, better in 4 of 7 years (need 5). No 25-point * lean in 2017-2019.
+  H30 is right a little more often over 30 minutes (its picks 52.8% vs 51.6%; all its * leans 53.4% vs 53.0%) but earns
+    less: 2024 +179.5 a day vs +376.7. It did better in 2025 (-10.3 vs -127.3).
+  Kite's real candles since 4 Nov (models trained before 2026): H10 49-59 picks, +Rs18,482 to +27,565 by seed; H30
+    42-53 picks, +Rs3,690 to +10,284.
+  AGREE (information): +46.8 a day, +2.5 over H10, second half -1.4: no real difference; not worth a study of its own.
+  Two things about today's model: the seed alone moves it between +35.2 and +54.4 a day, and 2024 makes most of its
+    result (by year 2020-2026: -15.2, +24.6, +108.5, +37.4, +376.7, -127.3, +40.3).
 """
 import csv
 import json
