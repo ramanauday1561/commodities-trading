@@ -314,15 +314,17 @@ def load_record(path):
 
 
 def resolve(record, nd, today, now):
-    """Score recorded calls whose day has finished."""
+    """Score recorded calls whose day has finished, and score earlier days again on every run (28 Dec 2026): at 15:45 the
+    daily candle still holds the last traded price, and the official close (the closing auction's, up to 179 points
+    away) is only there the next morning. A day whose session before is missing from `nd` keeps what it has: on
+    23 Dec 2026 the series had no 22 Dec, so that day was scored against the 21 Dec close."""
+    from calendars import previous_session
     for r in record:
-        if "result" in r:
-            continue
         d = pd.Timestamp(r["d"])
         if d not in nd.index or (d.date() == today and (now.hour, now.minute) < (15, 45)):
             continue
         i = nd.index.get_loc(d)
-        if i == 0:
+        if i == 0 or nd.index[i - 1].date() < previous_session(d.date(), "XBOM"):
             continue
         pc, o, c = nd["close"].iloc[i - 1], nd["open"].iloc[i], nd["close"].iloc[i]
         r["result"] = {"open": round(float(o), 2), "close": round(float(c), 2), "prev_close": round(float(pc), 2),
