@@ -132,7 +132,7 @@ function draw(d) {
       (kind ? '' : '') + `<div class="k-tiles">
         ${kind ? tile(`${sign(Math.round(kind.net))}`, `pts since the open (${Math.round(kind.path)} travelled)`, kind.net >= 0 ? 'up' : 'down') : tile('—', 'from 3 candles on')}
         ${tile(done.length ? `${right}/${done.length}` : '—', done.length ? `leans right (${pct(right, done.length)}%)${conf.length ? ` · ★ ${cRight}/${conf.length}` : ''}` : 'no lean scored yet')}
-        ${tile(done.length ? rs(money) : '—', 'every lean, 1 lot, after costs', done.length ? ud(money) : '')}</div>
+        ${realToday() || tile(done.length ? '≈' + rs(money) : '—', 'if every lean was bought, 1 lot', 'm')}</div>
         <div class="k-note">${dayLine(money, d)}${kind ? ' The day type describes the day; it did not make the leans pay in the test.' : ''}</div>`)
     + picksSec()
     + starSec(d)
@@ -221,7 +221,7 @@ function dayLine(money, d) {
     let p = money <= q[0][1] ? q[0][0] : money >= q[q.length - 1][1] ? q[q.length - 1][0] : null;
     for (let i = 1; p == null && i < q.length; i++)
       if (money <= q[i][1]) p = q[i - 1][0] + (q[i][0] - q[i - 1][0]) * (money - q[i - 1][1]) / (q[i][1] - q[i - 1][1]);
-    txt += p < 50 ? ` Today was worse than ${Math.round(100 - p)}% of those days.` : ` Today was better than ${Math.round(p)}% of them.`;
+    txt += p < 50 ? ` Today, all the leans together did worse than on ${Math.round(100 - p)}% of those days.` : ` Today, all the leans together did better than on ${Math.round(p)}% of them.`;
   }
   return txt;
 }
@@ -251,9 +251,16 @@ async function loadReal() {
 
 // A ₹ next to each ★ the server bought (30 Nov 2026, asked by the owner), green or red by its result after charges
 // (grey while open), from the same order server; a ★ without it was not bought (Money says why).
+// 29 Dec 2026: the top tile is the day's real result once the order server answers, never the sum of every lean
+function realToday() {
+  if (!real) return '';
+  const known = real.picks.filter(p => p.net != null), net = known.reduce((a, p) => a + p.net, 0);
+  if (!real.picks.length) return UI.tile('₹0', 'no real pick today', 'm');
+  return UI.tile(known.length ? rs(net) : '…', `your ${real.picks.length} real pick${real.picks.length === 1 ? '' : 's'}${real.picks.some(p => !p.done) ? ', so far' : ', after charges'}`, known.length ? ud(net) : 'm');
+}
+const pickOf = x => real && x.confident ? real.picks.find(q => (q.at || '').includes(`${x.at} ${x.lean}`)) : undefined;
 function starStatus(x) {
-  if (!real || !x.confident) return '';
-  const p = real.picks.find(q => (q.at || '').includes(`${x.at} ${x.lean}`));
+  const p = pickOf(x);
   return p ? ` <span class="bought ${p.net == null || !p.done ? 'm' : ud(p.net)}" title="Bought${p.net == null ? '' : ': ' + rs(p.net)}">₹</span>` : '';
 }
 
@@ -302,18 +309,26 @@ function leansTable(s, d, realRs) {
   // 20 Nov 2026 (owner: "why the values are mismatching"): this column is one 10-minute candle, estimated until the
   // close (≈) and on Kite's real prices after it (•); a real pick (above, and on Money) is held up to 30 minutes with a
   // 10% stop, so its result can differ even when the lean was right
-  return `<table class="k-tbl"><tr><th>Candle</th><th>Lean</th><th class="n">Actual</th><th class="n">1 lot, 10 min</th></tr>`
+  // 29 Dec 2026 (owner: green estimates of leans that were not bought read as a profit): only a lean the server bought
+  // has a coloured figure, its real result from Kite after charges; every estimate is grey
+  const paid = (x, est) => {
+    const p = pickOf(x);
+    if (!p) return `<td class="n m">${est}</td>`;
+    if (p.net == null) return '<td class="n m">…</td>';
+    return `<td class="n ${p.done ? ud(p.net) : 'm'}"><b>${rs(p.net)}</b>${p.done ? '' : '<br>so far'}</td>`;
+  };
+  return `<table class="k-tbl"><tr><th>Candle</th><th>Lean</th><th class="n">Actual</th><th class="n">1 lot</th></tr>`
     + s.slice().reverse().map(x => {
       const v = realRs[x.at + x.lean] ?? x.rs;
       return `<tr><td class="k-t1">${x.at}${x.confident ? ' ' + starIco : ''}${starStatus(x)}</td>
         <td class="${ud(x.lean === 'up' ? 1 : -1)}">${ico(x.lean)} ${sign(x.pts)}${x.size != null ? ` <span class="m">±${x.size}</span>` : ''}</td>`
-        + (x.pending ? `<td class="n"><span class="k-pill m">${ico('clock')}${d.status === 'open' ? 'pending' : 'not scored'}</span></td><td></td>`
-          : x.paused ? '<td class="n"><span class="k-pill m">feed paused</span></td><td></td>'
+        + (x.pending ? `<td class="n"><span class="k-pill m">${ico('clock')}${d.status === 'open' ? 'pending' : 'not scored'}</span></td>${paid(x, '')}`
+          : x.paused ? '<td class="n"><span class="k-pill m">feed paused</span></td>' + paid(x, '')
           : `<td class="n"><span class="k-pill ${x.right ? 'up' : 'down'}">${ico(x.right ? 'check' : 'x')}${x.move >= 0 ? '+' : '−'}${Math.abs(x.move).toFixed(1)}</span></td>
-             <td class="n ${ud(v)}"><b>${realRs[x.at + x.lean] != null ? rs(v) + '•' : '≈' + rs(v)}</b></td>`)
+             ${paid(x, realRs[x.at + x.lean] != null ? rs(v) + '•' : '≈' + rs(v))}`)
         + '</tr>';
     }).join('') + '</table>'
-    + `<div class="k-note">≈ an estimate for that one candle (half of NIFTY's move, ₹120 costs); • Kite's real option prices, added after the close. Your real picks are held up to 30 minutes with a stop, so their ₹ (Money) can differ.</div>`;
+    + `<div class="k-note">In colour: your real result from Kite, after charges, on the leans the server bought (₹). In grey: not your money, only what 1 lot would have made in that one candle (≈ estimated, • on Kite's real option prices after the close).</div>`;
 }
 
 // Every lean, live and in the 9-year test, and the paper accounts on Kite's real option prices (paper_accounts.py)
