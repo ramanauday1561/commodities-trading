@@ -1,6 +1,8 @@
 """Today's call: tiers, walk-forward, live record (no network)."""
+import json
 import os
 import sys
+import tempfile
 import unittest
 from datetime import date, datetime
 
@@ -66,6 +68,23 @@ class Calls(unittest.TestCase):
         self.assertEqual((rec[0]["result"]["close"], rec[0]["result"]["close_hit"]), (25963.35, False))
         tc.resolve(rec, nd.iloc[:1], date(2026, 12, 10), datetime(2026, 12, 10, 9, 0))      # the day itself is missing
         self.assertEqual(rec[0]["result"]["close"], 25963.35)
+
+    def test_a_scored_trade_can_be_saved_and_a_failed_save_keeps_the_old_file(self):
+        # 28-29 Dec 2026: "wins" came out as a numpy integer and today-nifty.json was cut off in the middle
+        rec = [{"d": "2026-11-26", "gap": {"direction": "up", "tier": "none"}, "close": {"direction": "up", "tier": "none"},
+                "from_open": {"direction": "up", "tier": "strong", "pred_pct": 0.3, "trade": True}}]
+        nd = pd.DataFrame({"open": [100.0, 101.0], "high": [102.0, 103.0], "low": [99.0, 100.9], "close": [101.0, 102.0]},
+                          index=pd.to_datetime(["2026-11-25", "2026-11-26"]))
+        tc.resolve(rec, nd, date(2026, 11, 27), datetime(2026, 11, 27, 8, 30))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "today-nifty.json")
+            tc.save(path, tc.summarize_record(rec))
+            with open(path) as f:
+                self.assertEqual(json.load(f)["from_open"]["wins"], 1)
+            with self.assertRaises(TypeError):
+                tc.save(path, {"a": 1, "b": np.int64(2)})
+            with open(path) as f:
+                self.assertEqual(json.load(f)["from_open"]["trades"], 1)
 
     def test_a_day_is_not_scored_against_the_wrong_day_before(self):
         rec = [{"d": "2026-12-23", "gap": {"direction": "up", "tier": "none"}, "close": {"direction": "down", "tier": "none"}}]
