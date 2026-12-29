@@ -241,8 +241,12 @@ async function loadReal() {
   const picks = (st.trades || []).filter(t => t.auto && !t.practice && t.status !== 'not entered').map(t => ({
     at: t.auto, net: t.net != null ? t.net : t.pnl != null ? t.pnl - (t.charges_est || 0) : null, done: t.status === 'closed', why: t.why,
     made: t.made, out_at: t.out_at, li: t.lean_info }));
-  const h = ((m && m.history) || []).filter(x => x.orders);
-  return { picks, min: (st.settings || {}).min_size, total: h.length ? { since: h[0].d, net: h.reduce((a, x) => a + x.net, 0) } : null };
+  // 29 Dec 2026: this app's own result, as Money shows it. It added up the whole Kite account (the other app's trades
+  // too) and said "as on the Money page". With no APP_CAPITAL there is only the account's total.
+  const h = ((m && m.history) || []).filter(x => x.orders), app = m && m.app_money;
+  const total = app ? { app: true, since: app.since.slice(0, 10), net: app.realized }
+    : h.length ? { since: h[0].d, net: h.reduce((a, x) => a + x.net, 0) } : null;
+  return { picks, min: (st.settings || {}).min_size, total };
 }
 
 // A ₹ next to each ★ the server bought (30 Nov 2026, asked by the owner), green or red by its result after charges
@@ -266,7 +270,7 @@ function picksSec() {
     real.picks.length ? `<span class="${ud(net)}">${rs(net)}</span>` : '',
     (rows || '<div class="m">No ★ pick yet today.</div>')
     + (starTable ? `<div class="k-subh">Today vs the backtest</div>${UI.dayVsBacktest(known.length, net, starTable, real.picks.some(p => !p.done))}` : '')
-    + (real.total ? `<div class="k-note">Whole account since ${day(real.total.since)}: <b class="${ud(real.total.net)}">${rs(real.total.net)}</b> (as on the Money page).</div>` : ''));
+    + (real.total ? `<div class="k-note">${real.total.app ? "This app's picks" : 'Whole account'} since ${day(real.total.since)}: <b class="${ud(real.total.net)}">${rs(real.total.net)}</b> (as on the Money page).</div>` : ''));
 }
 
 // The ★ report card (11 Nov 2026): the ★ leans alone, day by day, the leans the owner trades. Right / total and
