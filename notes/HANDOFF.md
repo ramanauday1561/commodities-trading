@@ -517,3 +517,17 @@ From 5 Nov (this part of the session):
   (direction trained on 30 minutes) and **bigstocks** (11 heavy stocks as inputs; history in the stocks-data branch).
   2024 makes about 85% of today's model's nine-year profit and 2025 lost, so differences of a few rupees a day between
   settings mean little. Not tried: futures volume and option positions (5-minute data only since 4 Nov 2026).
+- 29 Dec 2026 (after the close): NIFTY 25,401 open, high 25,429, low 25,142, about 25,224 at 15:45 (-0.7%). One real pick,
+  09:35 down (27.9 points): bought 97.25 at 09:35:16, sold 87.65 at 09:40:43 on the 10% stop, -Rs684.80 after charges. The
+  first real order through the #178 code: one buy, one sell, both filled. Leans 19 of 35.
+- **Two-week review of the settings (29 Dec, Kite's real candles, two strikes out, at most 2 open, trend switch on):**
+  16-29 Dec 18 -Rs3,665, 21 -1,586, 25 -1,687; since 4 Nov +43,396 / +34,563 / +29,538. The 18-25 point picks alone lost
+  Rs1,831 on 11 picks, 3 of 4 days down: by the rule set on 15 Dec, back to 25 (the owner did so on 26 Dec). The trend
+  switch skipped nothing of 25+ since 17 Dec, and two of 18-25 that would have made Rs1,060; before that the 25+ ones it
+  skips lost Rs19,996 (3 of 24 won), Rs16,191 of the gain from 23 Nov alone. Both settings stay: 25, switch on.
+- Found that day, both from this week's own changes: (1) since #181 GitHub's todaycall.py crashed while writing
+  today-nifty.json ("wins" a numpy integer once an old trade is scored again), leaving half a file: status.py failed too
+  and Next 10 stayed "open" after the close. The VPS had not been updated, so the market hours were fine. Files are now
+  written whole or not at all. (2) since #182 GitHub's Tests hung for 6 hours: a process pool forked after LightGBM had
+  run. The pools now spawn, Tests stop after 15 minutes. Run `python -m unittest discover -s tests` in ONE process
+  before a push: file by file hides this.

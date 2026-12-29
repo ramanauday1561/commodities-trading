@@ -11,6 +11,7 @@ permissions:
 jobs:
   unit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15        # about 2 minutes normally; a stuck test used to hold it for 6 hours
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

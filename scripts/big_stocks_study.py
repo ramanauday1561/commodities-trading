@@ -45,7 +45,6 @@ RESULT (run 29 Dec 2026 locally on the data branches; 2,461 days, 2017-01-02 to 
 """
 import json
 import os
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -112,7 +111,7 @@ def predict(df, seeds=h.SEEDS, first_year=2017, workers=4):
             jobs += [(y, name, s, tr[f].values, tr["y"].values, te[f].values, te.index) for s in seeds]
             jobs.append((y, "size " + name, 1, tr[z].values, (tr["size"] / tr["price"]).values, te[z].values, te.index))
     got = {}
-    with ProcessPoolExecutor(workers) as ex:
+    with h.pool(workers) as ex:
         for name, seed, idx, p, star in ex.map(h._fit, jobs):
             got.setdefault((name, seed), []).append(pd.DataFrame({"pred": p, "star": star}, index=idx))
     got = {k: pd.concat(v) for k, v in got.items()}

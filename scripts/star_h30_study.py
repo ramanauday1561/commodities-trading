@@ -43,6 +43,7 @@ import csv
 import json
 import math
 import os
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -77,6 +78,12 @@ def _fit(job):
     return name, seed, idx, p, np.abs(p) >= np.quantile(np.abs(m.predict(xtr)), 0.8)
 
 
+def pool(workers):
+    """Fresh processes ("spawn"), not copies: a copy made after LightGBM has run in this process waits for ever for
+    threads it does not have (29 Dec 2026: GitHub's Tests hung for 6 hours once another test had trained a model)."""
+    return ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"))
+
+
 def predict(df, seeds=SEEDS, first_year=2017, workers=4):
     """df with size_pts, and {(name, seed): DataFrame(pred, star)} on the test rows."""
     import movesize_study as ms
@@ -93,7 +100,7 @@ def predict(df, seeds=SEEDS, first_year=2017, workers=4):
         tr = past[past["y"].notna()]
         jobs.append((y, "size", 1, tr[ms.SIZE_FEATS].values, (tr["size"] / tr["price"]).values, te[ms.SIZE_FEATS].values, te.index))
     got = {}
-    with ProcessPoolExecutor(workers) as ex:
+    with pool(workers) as ex:
         for name, seed, idx, p, star in ex.map(_fit, jobs):
             got.setdefault((name, seed), []).append(pd.DataFrame({"pred": p, "star": star}, index=idx))
     got = {k: pd.concat(v) for k, v in got.items()}

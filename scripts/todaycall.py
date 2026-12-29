@@ -306,6 +306,15 @@ def band_accuracy(row, b):
 
 
 # ---------------------------------------------------------------- live record
+def save(path, obj):
+    """The whole file or nothing: json.dump straight into the file left half of it when one value was not plain JSON
+    (28-29 Dec 2026, a numpy integer: the Today page and the evening run could not read today-nifty.json)."""
+    text = json.dumps(obj, separators=(",", ":"))
+    with open(path + ".tmp", "w") as f:
+        f.write(text)
+    os.replace(path + ".tmp", path)
+
+
 def load_record(path):
     try:
         return json.load(open(path))
@@ -333,7 +342,7 @@ def resolve(record, nd, today, now):
         fo = r.get("from_open")
         if fo and fo.get("trade"):                      # scored the way it is traded: 09:15 open to close, after costs
             side = 1 if fo["direction"] == "up" else -1
-            r["result"]["from_open_pct"] = round(side * (c / o - 1) * 100 - TRADE_COST_PCT, 3)
+            r["result"]["from_open_pct"] = round(float(side * (c / o - 1) * 100 - TRADE_COST_PCT), 3)
             if {"high", "low"} <= set(nd.columns):     # the History page: what the trade made with the stop
                 hi, lo = nd["high"].iloc[i], nd["low"].iloc[i]
                 stopped = bool(lo <= o * (1 - STOP_PCT / 100)) if side > 0 else bool(hi >= o * (1 + STOP_PCT / 100))
@@ -355,7 +364,7 @@ def summarize_record(record):
             by[t]["hits"] += int(r["result"][f"{kind}_hit"])
         out[kind] = by
     trades = [r["result"]["from_open_pct"] for r in record if "from_open_pct" in r.get("result", {})]
-    out["from_open"] = {"trades": len(trades), "wins": sum(x > 0 for x in trades),
+    out["from_open"] = {"trades": len(trades), "wins": sum(bool(x > 0) for x in trades),
                         "total_pct": round(float(sum(trades)), 3), "days": sum("result" in r and "from_open" in r for r in record)}
     out["days"] = sum("result" in r for r in record)
     out["recent"] = [{"d": r["d"], "gap": r["gap"]["direction"], "gap_tier": r["gap"]["tier"],
@@ -503,9 +512,9 @@ def run(store_dir="store", out_dir="docs/data", now=None):
                 out["intraday"] = intr
     out["record"] = summarize_record(record)
     os.makedirs(os.path.dirname(rec_path), exist_ok=True)
-    json.dump(record, open(rec_path, "w"), separators=(",", ":"))
+    save(rec_path, record)
     os.makedirs(out_dir, exist_ok=True)
-    json.dump(out, open(os.path.join(out_dir, "today-nifty.json"), "w"), separators=(",", ":"))
+    save(os.path.join(out_dir, "today-nifty.json"), out)
     print(json.dumps({k: out.get(k) for k in ("status", "date")}),
           json.dumps({k: (v.get("direction"), v.get("tier")) for k, v in (out.get("preopen") or {}).items()
                       if isinstance(v, dict) and "tier" in v}), json.dumps(out.get("intraday")), flush=True)
