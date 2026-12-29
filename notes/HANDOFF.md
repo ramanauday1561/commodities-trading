@@ -531,3 +531,7 @@ From 5 Nov (this part of the session):
   written whole or not at all. (2) since #182 GitHub's Tests hung for 6 hours: a process pool forked after LightGBM had
   run. The pools now spawn, Tests stop after 15 minutes. Run `python -m unittest discover -s tests` in ONE process
   before a push: file by file hides this.
+- 29 Dec 2026 (evening): `scripts/store.sh push` now refuses a cut-off .json: the branch's last good copy is kept (or the file
+  left out) with a warning in the log, on GitHub and on the VPS (`market_run.sh` serves what was published). Tested on the
+  real half file of that day. Day's backtest on Kite's candles, all 18 settings (18/21/25 x at the money/1/2 strikes out x
+  10/15% stop) lost, the owner's (25, two out, 10%) the least: -Rs736 (real -684.80); a 15% stop -1,044; 18 -1,194; 21 -1,506.
