@@ -84,6 +84,7 @@ snap=$(mktemp -d)
 bash scripts/store.sh pull site-data "$snap" >/dev/null
 for f in $FILES docs/data/news-*.json; do f=${f#docs/data/}; [ -f "docs/data/$f" ] && cp "docs/data/$f" "$snap/"; done
 bash scripts/store.sh push site-data "$snap" >/dev/null || echo "site-data push failed"
+cp "$snap"/*.json docs/data/         # what was published: store.sh puts a cut-off file back to its last good copy
 rm -rf "$snap"
 for f in docs/data/*.json; do [ -f "$f" ] && install -m 644 "$f" "$PUBLIC/"; done     # every page file, for Caddy
 
