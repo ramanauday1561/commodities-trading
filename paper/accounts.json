@@ -19835,6 +19835,15 @@
 "rs": -4228,
 "trades": 1,
 "won": 0
+},
+"signal_lean": {
+"rs": 3097,
+"trades": 1,
+"won": 1,
+"side": "PE",
+"strike": 25400,
+"entry": 172.3,
+"exit": 221.8
 }
 },
 "leans": [
@@ -35376,14 +35385,14 @@
 "name": "Paper short straddle (50% stops)"
 },
 "signal_lean": {
-"rs": -25062,
-"days": 33,
-"up_days": 13,
-"trades": 33,
-"won": 13,
-"balance": 174938,
+"rs": -21965,
+"days": 34,
+"up_days": 14,
+"trades": 34,
+"won": 14,
+"balance": 178035,
 "name": "09:15 signal's lean, every day"
 }
 },
-"updated": "2026-12-29T16:48+05:30"
+"updated": "2026-12-29T17:47+05:30"
 }
