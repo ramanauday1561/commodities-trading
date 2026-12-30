@@ -84,7 +84,7 @@ def pool(workers):
     return ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"))
 
 
-def predict(df, seeds=SEEDS, first_year=2017, workers=4):
+def predict(df, seeds=SEEDS, first_year=2017, workers=4, names=("H10", "H30")):
     """df with size_pts, and {(name, seed): DataFrame(pred, star)} on the test rows."""
     import movesize_study as ms
     import nextcandle_study as ns
@@ -94,7 +94,7 @@ def predict(df, seeds=SEEDS, first_year=2017, workers=4):
             continue
         te = df[df["year"] == y]
         past = df[df["year"] < y]
-        for name, col in (("H10", "y"), ("H30", "y30")):
+        for name, col in ((n, {"H10": "y", "H30": "y30"}[n]) for n in names):
             tr = past[past[col].notna()]
             jobs += [(y, name, s, tr[ns.FEATS].values, tr[col].values, te[ns.FEATS].values, te.index) for s in seeds]
         tr = past[past["y"].notna()]
