@@ -231,7 +231,8 @@ jobs:
             python -u scripts/paper_accounts.py optlive docs/data || true    # paper accounts on the real option prices
             bash scripts/store.sh push options-live optlive
             # 18 Dec 2026: the shadow book with today's candles (the VPS's last run, 15:25, comes before they exist)
-            if [ -d store/live ] && python -u scripts/shadow.py store optlive docs/data; then touch "$RUNNER_TEMP/shadow_made"; fi
+            # and today's India VIX (intra, updated above): the VIX rule on paper, 30 Dec 2026
+            if [ -d store/live ] && python -u scripts/shadow.py store optlive docs/data intra; then touch "$RUNNER_TEMP/shadow_made"; fi
           fi
       - name: NIFTY futures from Kite (futures_data.py; the futures-data branch)
         if: github.ref == 'refs/heads/main'

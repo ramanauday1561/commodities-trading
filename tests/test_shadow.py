@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import shadow  # noqa: E402
@@ -69,6 +69,30 @@ class Shadow(unittest.TestCase):
             self.assertEqual(s["18|1|0|10"]["picks"], 1)                     # with the trend: not skipped
             self.assertEqual(s["18|0|2|10"]["missing"], 1)                   # no 25800 PE candles
             self.assertEqual(b["trading_days"], 1)
+            self.assertNotIn("vix", s["18|0|0|10"])                          # no VIX known: no rule, nothing else changes
+            v = shadow.build(os.path.join(d, "store"), os.path.join(d, "ol"), vix={DAY: {"open": 13.0, "usual": 14.0, "trade": False}})
+            x = v["settings"]["18|0|0|10"]
+            self.assertEqual((x["picks"], x["rs"]), (1, 530))                # the setting itself is as before
+            self.assertEqual((x["vix"]["picks"], x["vix"]["rs"], x["vix"]["skipped_with_picks"], x["vix"]["skipped_rs"]), (0, 0, 1, 530))
+            self.assertEqual(v["settings"]["25|0|0|10"]["vix"]["skipped_with_picks"], 0)
+
+    def test_vix_rule_decides_on_new_days_without_the_two_worst(self):
+        b = {"picks": 4, "rs": -60, "days": {"2026-12-29": -700, "2026-12-31": -900, "2027-01-01": 1500, "2027-01-04": 40, "2027-01-05": 0}}
+        n = {"2026-12-29": 1, "2026-12-31": 1, "2027-01-01": 1, "2027-01-04": 1, "2027-01-05": 0}
+        x = shadow.vix_rule(b, n, {d: {"trade": d == "2027-01-01"} for d in n})
+        self.assertEqual((x["picks"], x["rs"], x["skipped_days"], x["skipped_with_picks"]), (1, 1500, 4, 3))
+        self.assertEqual((x["new"], x["new_rs"], x["new_rs_without_worst_2"]), (2, -860, 0))
+
+    def test_vix_days_use_only_the_days_before(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "vix"))
+            days = [(datetime(2026, 7, 28) + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(101)]    # to 5 Nov 2026
+            with open(os.path.join(d, "vix", "2026.csv"), "w") as fh:
+                fh.write("datetime,open,high,low,close\n" + "".join(
+                    f"{x} 09:20,99,99,99,99\n{x} 09:15,{12 if i < 100 else 13},1,1,1\n" for i, x in enumerate(days)))
+            v = shadow.vix_days(d)
+            self.assertEqual(v, {days[100]: {"open": 13.0, "usual": 12.0, "trade": True}})
+            self.assertEqual(shadow.vix_days(None), {})
 
 
 if __name__ == "__main__":

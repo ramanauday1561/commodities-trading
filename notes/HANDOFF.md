@@ -554,3 +554,8 @@ From 5 Nov (this part of the session):
 - **iPhone widget** (`widget/`): "Trading Money", a Claude artifact on the owner's account, shows the estimated profit
   from site-data's `shadow-nifty.json` (keys "minimum|trend|strikes|stop"): keep that file's shape. `first-design/` is the
   Next 10 lean version of 26 Dec. The artifact is the live copy and may be changed in other chats: read it first.
+- 30 Dec 2026 evening (owner: "add VIX rule to daily paper tracking and make sure we are trading with only real money"):
+  the shadow book also works out every setting on days when India VIX opens above its 250-day median (Money, Other
+  settings, "VIX above usual"). Paper only; the day's VIX is added by the evening run. The decision rule is fixed in
+  shadow.py: at 20 skipped days with a pick from 31 Dec, use it only if those days lost money, also without the worst two.
+  Money now says what the order server is doing: "Real orders on", practice mode, or automatic picks off.
