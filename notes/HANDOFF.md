@@ -422,6 +422,8 @@ From 5 Nov (this part of the session):
   One real pick: 09:45 up (25.9 points), 22 Dec 25850 CALL 153.65 -> 151.35 after 30 minutes (-Rs150 before charges).
   It bet against a falling start (er 0.50, NIFTY -0.20% since the open, 30 minutes in): AUTO_TREND_SKIP (off) would
   have skipped it. No * lean in the 18-25 band before 15:00, so the switch to AUTO_MIN_SIZE=18 changed nothing today.
+- 16 Dec 2026 evening: the owner turned on **AUTO_TREND_SKIP=1** (with AUTO_STAR=1, AUTO_STRIKE=otm2, AUTO_MIN_SIZE=18);
+  both were reviewed on 29 Dec (below).
 - 16 Dec 2026 (evening, owner: "turn off Grok predictions and backtest RBI days"): Grok's morning read and its close
   guesses are off (`live.GROK_PREDICTIONS = False`, PR #170; it was right 9 of 20 mornings and 51% of 740 close runs);
   its "why it moved" notes stay. Study starrbi (RBI decision days, dates read from rbi.org.in): * picks did better on
@@ -542,3 +544,13 @@ From 5 Nov (this part of the session):
 - Found that day: a second Kite login (09:59) went through GitHub's job, and the order server reads the kite-session branch
   only when it has no login of its own; with its own one refused (as on 23 Dec) it would have kept it all day. Now, when
   Kite refuses the login, check() looks every minute for one made later on the branch and takes it (Session.newer_login).
+- **State on 30 Dec 2026, for a new session.** Server settings: AUTO_STAR=1, AUTO_STRIKE=otm2, AUTO_MIN_SIZE=25,
+  AUTO_TREND_SKIP=1, 1 lot, 10% stop, 30 minutes, at most 2 open. The server runs main up to #187. Daily: the 08:22 IST
+  pre-open starter, and in the evening the owner asks for a review (`scripts/day_review.py`, then the real orders from
+  the Kite connector). The owner merges the PRs and runs setup.sh.
+  Offered, not answered: a nine-year test of three morning rules in place of a fixed 25 (VIX at the open, the first 20
+  minutes, the minimum as a share of NIFTY); the star alert naming the option the server buys (it names the at-the-money
+  strike, the server buys two out); letting winners run. Waiting for more data: futures volume and option positions.
+- **iPhone widget** (`widget/`): "Trading Money", a Claude artifact on the owner's account, shows the estimated profit
+  from site-data's `shadow-nifty.json` (keys "minimum|trend|strikes|stop"): keep that file's shape. `first-design/` is the
+  Next 10 lean version of 26 Dec. The artifact is the live copy and may be changed in other chats: read it first.
