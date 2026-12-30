@@ -548,9 +548,14 @@ From 5 Nov (this part of the session):
   AUTO_TREND_SKIP=1, 1 lot, 10% stop, 30 minutes, at most 2 open. The server runs main up to #187. Daily: the 08:22 IST
   pre-open starter, and in the evening the owner asks for a review (`scripts/day_review.py`, then the real orders from
   the Kite connector). The owner merges the PRs and runs setup.sh.
-  Offered, not answered: a nine-year test of three morning rules in place of a fixed 25 (VIX at the open, the first 20
-  minutes, the minimum as a share of NIFTY); the star alert naming the option the server buys (it names the at-the-money
+  The three morning rules were tested the same evening (study starmorning): only "VIX opens above its 250-day median"
+  passed, narrowly and thanks to 3 days, so it is not used. Offered, not answered: the star alert naming the option the server buys (it names the at-the-money
   strike, the server buys two out); letting winners run. Waiting for more data: futures volume and option positions.
 - **iPhone widget** (`widget/`): "Trading Money", a Claude artifact on the owner's account, shows the estimated profit
   from site-data's `shadow-nifty.json` (keys "minimum|trend|strikes|stop"): keep that file's shape. `first-design/` is the
   Next 10 lean version of 26 Dec. The artifact is the live copy and may be changed in other chats: read it first.
+- 30 Dec 2026 evening (owner: "add VIX rule to daily paper tracking and make sure we are trading with only real money"):
+  the shadow book also works out every setting on days when India VIX opens above its 250-day median (Money, Other
+  settings, "VIX above usual"). Paper only; the day's VIX is added by the evening run. The decision rule is fixed in
+  shadow.py: at 20 skipped days with a pick from 31 Dec, use it only if those days lost money, also without the worst two.
+  Money now says what the order server is doing: "Real orders on", practice mode, or automatic picks off.

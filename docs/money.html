@@ -44,6 +44,7 @@
 <main>
   <header data-nav><div><b>Money</b><small id="when">From your Kite account</small></div></header>
   <section class="card" id="today"><div class="m">Loading…</div></section>
+  <div id="mode"></div>
   <div id="vs"></div>
   <div id="parts"></div>
   <div id="days"></div>
@@ -118,6 +119,7 @@ function draw(m) {
 async function vsBacktest() {
   try {
     const [st, t] = await Promise.all([UI.server(srv, code, '/api/state'), UI.starDays()]);
+    $('mode').innerHTML = modeNote(st.auto);
     $('exec').innerHTML = execSec(st.execution);
     shadowSec(st.settings).then(h => { $('shadow').innerHTML = h; }).catch(() => {});
     if (!t) { $('vs').innerHTML = skippedNote(st.auto_skipped || []); return; }
@@ -165,8 +167,11 @@ async function shadowSec(set) {
   [0, 1, 2].filter(o => o !== cur.o).forEach(o => rows.push({ t: strike(o)[0].toUpperCase() + strike(o).slice(1), c: { ...cur, o } }));
   rows.push({ t: `Stop ${cur.s === 10 ? 15 : 10}%`, c: { ...cur, s: cur.s === 10 ? 15 : 10 } });
   const days = Object.keys((b.settings[k(cur)] || {}).days || {}).sort(), last10 = days.slice(-10);
+  // 30 Dec 2026 (owner): the VIX rule on paper, your settings on days when India VIX opens above its usual level only
+  const vx = (b.vix && b.vix.days) || {}, mv = (b.settings[k(cur)] || {}).vix, on = d => !vx[d] || vx[d].trade;
+  if (mv) rows.push({ t: 'VIX above usual', c: cur, vix: true });
   const val = r => { const x = b.settings[k(r.c)] || { picks: 0, rs: 0, won: 0, days: {} };
-    return { ...x, l10: last10.reduce((a, d) => a + (x.days[d] || 0), 0) }; };
+    return { ...x, ...(r.vix ? { picks: mv.picks, rs: mv.rs } : {}), l10: last10.reduce((a, d) => a + (r.vix && !on(d) ? 0 : x.days[d] || 0), 0) }; };
   const vs = rows.map(r => ({ ...r, v: val(r) })), best = Math.max(...vs.map(r => r.v.rs)), mine = vs[0].v;
   const body = vs.map((r, i) => `<tr><td class="k-t1">${i ? r.t : '<b>' + r.t + '</b>'}${r.v.rs === best ? ' ★' : ''}</td><td class="n m">${r.v.picks}</td>
       <td class="n"><b class="${cls(r.v.rs)}">${rsi(r.v.rs)}</b></td><td class="n ${cls(r.v.l10)}">${rsi(r.v.l10)}</td></tr>`).join('');
@@ -175,7 +180,20 @@ async function shadowSec(set) {
     `<div class="note" style="margin:0 0 8px">Yours: minimum ${cur.m} points, trend switch ${cur.tr ? 'on' : 'off'}, ${strike(cur.o)}, stop ${cur.s}%.
        Each other line changes one setting.${set && Number(set.min_size) !== cur.m ? ` (Your minimum ${set.min_size} is shown as ${cur.m}.)` : ''}</div>
      <table class="k-tbl"><tr><th>Setting</th><th class="n">Picks</th><th class="n">Total</th><th class="n">Last 10 d</th></tr>${body}</table>
-     <div class="note">Worked out from Kite's 5-minute option candles after ₹${b.costs_rs} of charges a pick, at most ${b.max_open} picks open at once. Real fills, the spread, refusals and the money limits are not in it, so your real days (above) differ. ★ marks the best total. One pick swings about ±₹1,600, so a few weeks cannot prove a setting: a change still needs the nine-year backtest and your OK. Updated ${(b.made || '').slice(11, 16)} IST.</div>`);
+     ${mv ? vixNote(b.vix, mv) : ''}
+     <div class="note"><b>On paper only: no orders are sent for any of these.</b> Worked out from Kite's 5-minute option candles after ₹${b.costs_rs} of charges a pick, at most ${b.max_open} picks open at once. Real fills, the spread, refusals and the money limits are not in it, so your real days (above) differ. ★ marks the best total. One pick swings about ±₹1,600, so a few weeks cannot prove a setting: a change still needs the nine-year backtest and your OK. Updated ${(b.made || '').slice(11, 16)} IST.</div>`);
+}
+
+function vixNote(v, x) {
+  const d = Object.keys(v.days).sort().pop(), t = v.days[d];
+  return `<div class="note"><b>VIX above usual:</b> trade only on days when India VIX opens above the middle of its last 250 opens. On ${day(d)} VIX opened at ${t.open.toFixed(2)}, usual ${t.usual.toFixed(2)}: ${t.trade ? 'it would trade' : 'it would skip the day'}.
+    Skipped days with a pick since ${day(v.from)}: <b>${x.new} of ${v.need}</b> needed to decide${x.new ? ` (those picks made ${rsi(x.new_rs)})` : ''}. Your server does not use this rule.</div>`;
+}
+
+// 30 Dec 2026 (owner: "make sure we are trading with only real money"): what the order server says it is doing
+function modeNote(auto) {
+  return auto === 'on' ? `<div class="k-chips" style="margin:0 0 10px"><span class="k-chip">${UI.ico('rupee')}Real orders on: ★ picks use real money</span></div>`
+    : UI.alert(auto === 'practice' ? '<b>Practice mode:</b> ★ picks are on paper. No real orders are being sent.' : '<b>Automatic ★ picks are off:</b> the server buys nothing by itself.');
 }
 
 // ★ leans the server did not buy today (23 Nov 2026, owner: the page showed 0 picks on a day of ten * leans, each
