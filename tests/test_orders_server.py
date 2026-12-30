@@ -1058,6 +1058,41 @@ class LoginCheck(unittest.TestCase):
         self.s.check(t=2200)
         self.assertEqual(len(self.sent), 2)
 
+    def login_file(self, tok, at, until="2026-11-07T06:00+05:30"):
+        return json.dumps({"at": at, "until": until, "token": osv.kite._fernet("s").encrypt(tok.encode()).decode()}).encode()
+
+    def test_a_refused_login_is_replaced_by_a_later_one_from_github(self):
+        # 30 Dec 2026: the second login of a day went through GitHub's job, not this box
+        self.c.dt = datetime(2026, 11, 6, 10, 0, tzinfo=IST)
+        path = os.path.join(self.tmp.name, osv.kite.SESSION)
+        with open(path, "wb") as f:
+            f.write(self.login_file("first", "2026-11-06T07:42+05:30"))
+        self.s.refresh()
+        self.assertEqual(self.e.kite.token, "first")
+        with mock.patch.object(osv.Kite, "quote", self.refuse.__func__):
+            for t, raw in ((1000, self.login_file("first", "2026-11-06T07:42+05:30")),          # nothing newer yet
+                           (1060, self.login_file("old", "2026-11-06T06:15+05:30")),            # an earlier login
+                           (1120, self.login_file("ended", "2026-11-06T09:00+05:30", "2026-11-06T09:30+05:30")),
+                           (1180, b"404: Not Found"), (1240, b"")):
+                self.s.fetch = lambda raw=raw: raw
+                self.s.check(t=t)
+                self.s.refresh()
+                self.assertEqual(self.e.kite.token, "first")
+            self.s.fetch = lambda: self.login_file("second", "2026-11-06T09:59+05:30")
+            self.s.check(t=1300)
+            self.s.refresh()
+        self.assertEqual(self.e.kite.token, "second")
+        self.e.kite = self.k                                   # Kite accepts it
+        self.s.check(t=1360)
+        self.assertEqual((len(self.sent), self.sent[-1]), (2, "Kite login works again."))
+
+    def test_a_working_login_is_never_swapped(self):
+        self.c.dt = datetime(2026, 11, 6, 10, 0, tzinfo=IST)
+        self.e.kite = self.k
+        self.s.fetch = mock.Mock()
+        self.s.check(t=1000)
+        self.s.fetch.assert_not_called()
+
     def test_no_login_alerts_after_09_05(self):
         self.e.kite = None
         self.c.dt = datetime(2026, 11, 6, 9, 0, tzinfo=IST)
