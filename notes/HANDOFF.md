@@ -535,3 +535,10 @@ From 5 Nov (this part of the session):
   left out) with a warning in the log, on GitHub and on the VPS (`market_run.sh` serves what was published). Tested on the
   real half file of that day. Day's backtest on Kite's candles, all 18 settings (18/21/25 x at the money/1/2 strikes out x
   10/15% stop) lost, the owner's (25, two out, 10%) the least: -Rs736 (real -684.80); a 15% stop -1,044; 18 -1,194; 21 -1,506.
+- 30 Dec 2026 (after the close): NIFTY 25,322 open, high 25,496, low 25,027, close about 25,149 (-0.5%). No real pick: all nine
+  stars were under 25 points (15.7-24.9; the nearest buyable one 11:05 down 24.7, +Rs1,505 on real candles). Shadow book for the
+  day: 25 Rs0, 21 -3,032, 18 -4,038; no setting of the 36 made money. Since 16 Dec: 25 -1,687, 21 -4,618, 18 -7,703.
+  Leans 16 of 35; the 08:57 call (up, no confidence) wrong, 24 of 52. Yesterday's fixes held: every data file whole.
+- Found that day: a second Kite login (09:59) went through GitHub's job, and the order server reads the kite-session branch
+  only when it has no login of its own; with its own one refused (as on 23 Dec) it would have kept it all day. Now, when
+  Kite refuses the login, check() looks every minute for one made later on the branch and takes it (Session.newer_login).

@@ -32,6 +32,7 @@ import subprocess
 import json
 import os
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -1203,6 +1204,31 @@ class Session:
             elif not tok:
                 self.engine.kite = None
 
+    # 30 Dec 2026: a second login that day went through GitHub's job (the Kite page's fallback), and this box looks at
+    # the kite-session branch only when it has no login of its own: with its own one refused, it would have kept that
+    # one, and bought nothing, until the next morning. Called from check(), never from the loop that watches the stops.
+    def newer_login(self):
+        """Save the branch's login over this box's when it was made later; refresh() then takes it. True when it did."""
+        path = os.path.join(self.store, kite.SESSION)
+        try:
+            raw = self.fetch()
+            with tempfile.TemporaryDirectory() as d:                 # only one that opens and is still in date
+                with open(os.path.join(d, kite.SESSION), "wb") as f:
+                    f.write(raw)
+                if not kite.load(d, self.secret, self.engine.now()):
+                    return False
+            with open(path) as f:
+                if json.loads(raw)["at"] <= json.load(f)["at"]:
+                    return False
+            with open(path + ".tmp", "wb") as f:
+                f.write(raw)
+            os.replace(path + ".tmp", path)
+        except Exception as e:
+            print(f"kite session: {type(e).__name__}", flush=True)
+            return False
+        print("kite session: a newer login was made through GitHub; using it", flush=True)
+        return True
+
     # 23 Dec 2026: Kite refused the 06:15 login all day ("Incorrect api_key or access_token") and nothing told the
     # owner; the server could not have bought a pick. Now, on trading days from 08:45 to 15:15, every 5 minutes: is
     # there a login, and does Kite still accept it? One phone alert a day for each problem, and one when it works again.
@@ -1212,7 +1238,7 @@ class Session:
         if not ("08:45" <= hm(now) < LAST_EXIT_T) or not trading_day(now.date()):
             return
         t = time.time() if t is None else t
-        if t - self.last_check < LOGIN_CHECK_EVERY:
+        if t - self.last_check < (60 if self.bad else LOGIN_CHECK_EVERY):          # refused: look every minute
             return
         self.last_check, day = t, now.date().isoformat()
         k = e.kite
@@ -1230,6 +1256,7 @@ class Session:
                     self.warned["bad"] = day
                     e._alert("Kite refused today's login (it no longer works): log in again on the Kite page. "
                              "No \u2605 pick can be bought until then.")
+                self.newer_login()
             return
         except Exception:                                              # the network, not the login
             return
