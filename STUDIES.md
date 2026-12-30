@@ -500,3 +500,11 @@ against NIFTY's, how many rise, their volume. Owner's settings, average of 5 see
 +44.3, with the stocks +49.3 (90% range of the difference -17.0 to +28.3), better in 3 of 7 years (need 5). The size
 model's error is 0.3% smaller (need 2%). All leans right 51.3% both ways. Real option candles since 4 Nov: +Rs20,326 vs
 today's +Rs22,697. The same picks in NIFTY futures lose either way (-Rs33 vs -Rs79 a day). NEITHER RULE PASSES.
+
+Experiment mode "starmorning" (30 Dec 2026, star_morning_study.py, asked by the owner): three morning rules in place of a
+fixed 25 points. Owner's settings, average of 5 seeds, Rs a lot a day 2017-2026 (since 2022): fixed 25 +37.9 (+74.1);
+only days when India VIX opens above its 250-day median +50.7 (+90.6); only days with a wider first 20 minutes than usual
++36.4 (+66.8); a minimum of 0.10% of NIFTY -28.4 (-19.3). THE VIX RULE PASSES, narrowly (5 of 7 years, need 5; 90% range of
+the gain -5.6 to +32.9); the other two do not. Checked afterwards: 3 skipped days make most of the gain (+2.5 a day
+without them), a median of 60, 125 or 500 days gives +2.2, +2.9, -1.6, and on Kite's real candles since 4 Nov it made no
+difference (+Rs22,938 vs +23,252). Not used on the server.

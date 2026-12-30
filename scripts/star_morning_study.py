@@ -23,6 +23,20 @@ Reported beside it, not part of the rule: a 90% range of the difference (whole w
 made, SHARE with each year's points brought to a NIFTY of 25,000, Kite's real option candles since 4 Nov 2026, and
 neighbouring levels of each rule. A neighbour that looks better is NOT a result: it was picked after looking.
 Nothing changes on the server by this study.
+
+RESULT (run 30 Dec 2026 locally on the data branches; 2,463 days, 2017-01-02 to 2026-12-30; b 0.532, a -0.11, premium
+0.812%; average of 5 seeds; no 25-point * lean in 2017-2019): VIX PASSES, narrowly. FIRST20 and SHARE DO NOT PASS.
+  Rs a lot a day (since 2022): BASE +37.9 (+74.1), VIX +50.7 (+90.6), FIRST20 +36.4 (+66.8), SHARE -28.4 (-19.3).
+  VIX - BASE +12.8 (90% range -5.6 to +32.9), halves +17.4 / +18.9, 5 of 7 years (need 5; 2023 and 2026 worse), all 5
+    seeds better. Neighbours: usual at the 30% / 70% point +1.0 / +1.7; VIX over 12, 14, 16, 18: +2.2, +0.6, -0.2, -7.7.
+  Kite's real candles since 4 Nov, average of the seeds: BASE +Rs23,252, VIX +22,938, FIRST20 +17,617, SHARE +20,705.
+CHECKED AFTER THE RESULT, on VIX (information, the pass rule above was not changed):
+  - 3 of the 154 skipped days that had picks make most of the gain (7 Apr 2025, 29 Oct 2021, 20 Sep 2024): without
+    them +2.5 a day, without the worst 5 -1.2.
+  - It depends on the look-back: median of 60 days +2.2, 125 +2.9, 250 +12.8, 375 +9.8, 500 -1.6; only 250 and 375 pass.
+  - The same on/off pattern moved to other dates does as well 3.3% of the time; with three rules tried, about 1 in 10.
+  So it is not solid enough to act on by itself. To decide it needs new days: VIX has opened under its usual level only
+  since 21 Dec 2026.
 """
 import json
 import os
