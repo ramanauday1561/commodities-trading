@@ -1,0 +1,29 @@
+{
+ "skill": "fdf2773c.ac43c37d",
+ "harness": "1.1",
+ "name": "Trading Money",
+ "prompt": "Can you create a iPhone widget for this so that I can see on the Home Screen (this = my NIFTY trading app). It should show the money it is generating, not the NIFTY 50 status",
+ "look": {
+  "level": 3,
+  "style": "Money arrow",
+  "idea": "How much money the app has made",
+  "hero": "The profit in rupees beside a block arrow",
+  "archetype": "number",
+  "palette": "desert sand, olive ink, green for up, red for down",
+  "type": "default"
+ },
+ "hosts": [
+  "raw.githubusercontent.com"
+ ],
+ "location": false,
+ "settings": [],
+ "input": true,
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 60
+  }
+ ]
+}
