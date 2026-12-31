@@ -835,19 +835,19 @@
 "legs": {
 "CE": {
 "sold": 168,
-"now": 156.6,
+"now": 158.35,
 "stopped": false,
-"pts": 11.4
+"pts": 9.65
 },
 "PE": {
 "sold": 152.8,
-"now": 143.2,
+"now": 142.45,
 "stopped": false,
-"pts": 9.6
+"pts": 10.35
 }
 },
-"pts": 17.3,
-"rs": 1124,
+"pts": 16.3,
+"rs": 1060,
 "final": false
 }
 ]
