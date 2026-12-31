@@ -32,6 +32,15 @@ class Watchdog(unittest.TestCase):
         ok, retries, warned = self.run_watchdog([{"kind": "pending"}, {"kind": "call"}])
         self.assertEqual((ok, retries, warned), (True, 1, []))
 
+    def test_the_retry_starts_even_while_the_vps_runs(self):
+        beat = {"by": "vps", "at": keeper.datetime.now(keeper.IST).isoformat()}
+        with mock.patch.object(keeper, "site_json", return_value=beat), \
+                mock.patch.object(keeper.subprocess, "run", return_value=mock.Mock(returncode=0)) as r:
+            keeper.dispatch("09:25")
+            self.assertEqual(r.call_count, 0)
+            keeper.dispatch("retry after the watchdog", force=True)
+            self.assertEqual(r.call_count, 1)
+
     def test_still_missing_after_the_retry_warns_the_phone(self):
         ok, retries, warned = self.run_watchdog([None, {"kind": "pending"}])
         self.assertEqual((ok, retries), (False, 1))
@@ -75,6 +84,13 @@ class VpsActive(unittest.TestCase):
         self.assertFalse(keeper.vps_active(beat, t("10:25")))                   # quiet for 20 minutes: take over
         self.assertTrue(keeper.vps_active({"by": "vps", "at": "2026-11-11T15:25:15+05:30"}, t("08:57")))   # the morning
         self.assertFalse(keeper.vps_active({"by": "vps", "at": "2026-11-11T15:25:15+05:30"}, t("09:25")))
+        early = {"by": "vps", "at": "2026-11-12T08:57:50+05:30"}
+        self.assertTrue(keeper.vps_active(early, t("09:25")))                   # its 08:57 run is the last one due
+        self.assertFalse(keeper.vps_active(early, t("09:35")))                  # no 09:25 run: take over
+        friday = {"by": "vps", "at": "2026-11-06T15:25:15+05:30"}
+        monday = datetime.fromisoformat("2026-11-09T08:57:00+05:30")
+        self.assertTrue(keeper.vps_active(friday, monday))
+        self.assertFalse(keeper.vps_active(friday, monday.replace(day=12)))
         self.assertFalse(keeper.vps_active({"by": "github", "at": "2026-11-12T10:05:20+05:30"}, t("10:15")))
         self.assertFalse(keeper.vps_active(None, t("10:15")))
 

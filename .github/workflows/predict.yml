@@ -286,6 +286,7 @@ jobs:
           # keep the newest copies in the squashed copy
           latest="$RUNNER_TEMP/site-latest" && bash scripts/store.sh pull site-data "$latest" && cp "$latest"/replay-*.json site-snap/ 2>/dev/null || true
           [ -f "$RUNNER_TEMP/shadow_made" ] || cp "$latest"/shadow-nifty.json site-snap/ 2>/dev/null || true
+          cp "$latest"/runner.json site-snap/ 2>/dev/null || true       # the VPS's newest heartbeat, not the one from this job's start
           bash scripts/store.sh push site-data site-snap --squash
       # 12 Nov 2026: a run that started before a merge published its older pages over the new ones (the redesign
       # stayed hidden). Publish main's newest pages; the data in docs/data is not tracked, so it stays this run's.
