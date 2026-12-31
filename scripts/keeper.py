@@ -41,24 +41,28 @@ def at(now, hm):
     return now.replace(hour=h, minute=m, second=0, microsecond=0)
 
 
-VPS_FRESH, VPS_FRESH_MORNING = timedelta(minutes=15), timedelta(hours=20)
+VPS_FRESH, VPS_FRESH_MORNING = timedelta(minutes=15), timedelta(days=4)       # 4 days: over a long weekend
+VPS_FRESH_OPEN = timedelta(minutes=32)          # until 09:27 the VPS's last run is the 08:57 one (31 Dec 2026)
 
 
 def vps_active(runner, now):
     """11 Nov 2026: the order server (VPS) runs the 10-minute updates itself and writes runner.json to site-data each
     run. While it is fresh this keeper leaves those runs to it (two runs at once would write over each other); if it
     goes quiet for 15 minutes the keeper takes over again. Before 09:00 last session's runs count (no run since
-    15:25 yesterday), so the 08:57 call is not made twice."""
+    15:25 on the last session), so the 08:57 call is not made twice, and until 09:27 today's 08:57 run counts (31 Dec
+    2026: it was 28 minutes old at 09:25, so that update was made twice every day, both writing the same files). A VPS
+    that is down at 08:57 is caught by the 09:08 watchdog, one that stops later at 09:35."""
     try:
         at_ = datetime.fromisoformat((runner or {})["at"])
     except (KeyError, TypeError, ValueError):
         return False
-    limit = VPS_FRESH_MORNING if now.strftime("%H:%M") < "09:00" else VPS_FRESH
+    hm = now.strftime("%H:%M")
+    limit = VPS_FRESH_MORNING if hm < "09:00" else VPS_FRESH_OPEN if hm < "09:27" else VPS_FRESH
     return (runner or {}).get("by") == "vps" and timedelta(0) <= now - at_ <= limit
 
 
-def dispatch(label, workflow="intraday.yml"):
-    if workflow == "intraday.yml" and vps_active(site_json("runner.json"), datetime.now(IST)):
+def dispatch(label, workflow="intraday.yml", force=False):
+    if not force and workflow == "intraday.yml" and vps_active(site_json("runner.json"), datetime.now(IST)):
         print(f"{datetime.now(IST):%H:%M:%S} IST  {label}: the VPS runs the updates; not started here", flush=True)
         return
     r = subprocess.run(["gh", "workflow", "run", workflow, "--ref", "main"], capture_output=True, text=True)
@@ -92,7 +96,7 @@ def watchdog(wait=RETRY_WAIT):
     st = live_status()
     if not signal_ok(st, today):
         print(f"{datetime.now(IST):%H:%M:%S} IST  watchdog: no call on the Status page yet", flush=True)
-        dispatch("retry after the watchdog")
+        dispatch("retry after the watchdog", force=True)          # also when the VPS runs: its run made no call
         time.sleep(wait)
         st = live_status()
     if signal_ok(st, today):

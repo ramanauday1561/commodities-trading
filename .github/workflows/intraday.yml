@@ -52,7 +52,8 @@ jobs:
             # 11 Nov 2026: the order server (VPS) runs these updates itself and leaves runner.json on site-data
             runner=$(gh api -H "Accept: application/vnd.github.raw" "repos/${{ github.repository }}/contents/runner.json?ref=site-data" 2>/dev/null || echo '{}')
             by=$(echo "$runner" | jq -r '.by // ""'); at=$(echo "$runner" | jq -r '.at // ""')
-            if [ "$by" = "vps" ] && [ -n "$at" ] && [ $(( $(date +%s) - $(date -d "$at" +%s) )) -lt 900 ]; then
+            fresh=900; if [ "$hm" -lt 0927 ]; then fresh=1920; fi       # until 09:27 its last run is the 08:57 one (keeper.py)
+            if [ "$by" = "vps" ] && [ -n "$at" ] && [ $(( $(date +%s) - $(date -d "$at" +%s) )) -lt "$fresh" ]; then
               go=false; echo "the VPS ran the update at $at; skipping"
             fi
           fi
