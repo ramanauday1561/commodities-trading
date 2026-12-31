@@ -788,6 +788,11 @@ class AutoStar(unittest.TestCase):
         self.assertFalse(f({"lean": "down", "er": 0.9, "since_open": 0.5, "k": 1}))    # under 30 minutes in
         self.assertFalse(f({"lean": "down"}))                                          # no trend fields: never skipped
 
+    def test_view_says_whether_phone_alerts_are_set_up(self):
+        self.assertFalse(self.e.view()["alerts"])                      # no NTFY_TOPIC: the Status page says so
+        self.e.notify = print
+        self.assertTrue(self.e.view()["alerts"])
+
     def test_execution_log_for_each_automatic_pick(self):
         """17 Dec 2026 (layer 1): how each automatic pick was carried out, kept across days, with a phone alert when
         it goes past EXEC_ALERT."""

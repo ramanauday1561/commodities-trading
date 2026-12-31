@@ -437,7 +437,7 @@ class Engine:
             open_loss = sum(self._pnl(t) for t in self.state["trades"] if not t.get("practice"))
             practice = sum(self._pnl(t) for t in self.state["trades"] if t.get("practice"))
             return {"day": self.state["day"], "now": self.now().isoformat(timespec="seconds"), "kite": bool(self.kite),
-                    "locked": self.state["locked"], "limits": self.limits, "auto": self.auto_mode, "day_pnl": round(open_loss, 2),
+                    "locked": self.state["locked"], "limits": self.limits, "auto": self.auto_mode, "alerts": bool(self.notify), "day_pnl": round(open_loss, 2),
                     "practice_pnl": round(practice, 2), "app_money": self._app_money(),
                     "auto_skipped": self.state.get("auto_skipped", []), "execution": self.exec_summary(),
                     "settings": {"min_size": self.auto_min_size, "strike": self.auto_strike,
