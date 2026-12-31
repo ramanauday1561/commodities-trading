@@ -559,3 +559,14 @@ From 5 Nov (this part of the session):
   settings, "VIX above usual"). Paper only; the day's VIX is added by the evening run. The decision rule is fixed in
   shadow.py: at 20 skipped days with a pick from 31 Dec, use it only if those days lost money, also without the worst two.
   Money now says what the order server is doing: "Real orders on", practice mode, or automatic picks off.
+- 31 Dec 2026: NIFTY 25,113 open, low 25,045, 25,260 at the close (+0.7%, most of it after 14:00); India VIX opened 13.39
+  (usual 14.09). 16 of 35 leans right; two star leans, both under 25 points, so no pick at the owner's settings (21 -Rs619,
+  18 -Rs1,483 on Kite's candles; none of the 36 settings made money). The 08:57 call (down) was wrong: 24 of 53. No model
+  or setting was changed.
+  Found: the evening clean-up (prune_data.py) deleted runner.json, the VPS's heartbeat, and at 09:25 the keeper took the
+  08:57 run for a quiet VPS, so since mid November GitHub made the 08:57 and 09:25 updates a second time every day, writing
+  over the same files at the same moment (no lost data found, some quotes stored twice). Both fixed; replayed over 34
+  sessions: 68 double runs before, 1 after. If the VPS is down at 08:57 the 09:08 watchdog makes the call, and it now
+  starts its retry even while the VPS looks alive.
+  Also found: NTFY_TOPIC is empty in GitHub's secrets, so the keeper's alerts reach no phone. Status, Health now shows
+  whether the order server has it.
