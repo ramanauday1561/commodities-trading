@@ -570,3 +570,12 @@ From 5 Nov (this part of the session):
   starts its retry even while the VPS looks alive.
   Also found: NTFY_TOPIC is empty in GitHub's secrets, so the keeper's alerts reach no phone. Status, Health now shows
   whether the order server has it.
+- 1 Jan 2027: NIFTY 25,206 open, 25,293 close (flat, -0.1%), a 201-point range. 17 of 35 leans right; no star lean all day,
+  so no pick at any of the 36 settings. Checked: not a fault. The replay gave the same 35 leans, and 4.5% of 2026's
+  days had none in the walk-forward run. The 08:57 call (gap down, close down) was right: 25 of 54.
+  #190 works: runner.json stays on site-data overnight and the 09:25 update ran once (37 quote sets, none twice).
+  Found: exchange_calendars 4.13.4 knows NSE holidays only to 2026, and from 1 Jan calendars.py then lost every holiday,
+  2026's too, without a word (every weekday a trading day). Fixed: last year's list stays in use, and Status says when
+  this year's is missing. 4.13.5 (31 Dec, 17:43 IST) has 2027; setup.sh installs it. Each January: run setup.sh.
+  Study stardrop (pause after a Rs15,000 fall from the best running result) did not pass, narrowly; it is kept on the
+  branch study-stardrop, not merged. No model, setting or order rule was changed.
