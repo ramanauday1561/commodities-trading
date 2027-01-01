@@ -77,3 +77,5 @@ fetched,kind,quote_time,price,change,change_pct,contracts,expiry,nifty_prev_clos
 2027-01-01T15:05+05:30,usdinr_future,,93.83,,,,27-Jan-2027,,,
 2027-01-01T15:15+05:30,gift_nifty,01-Jan-2027 15:13,25364.5,157,0.62,6983,25-Jan-2027,25309.9,23.6,0.122
 2027-01-01T15:15+05:30,usdinr_future,,93.84,,,,27-Jan-2027,,,
+2027-01-01T15:25+05:30,gift_nifty,01-Jan-2027 15:23,25354.0,146.5,0.58,7455,25-Jan-2027,25309.9,23.6,0.081
+2027-01-01T15:25+05:30,usdinr_future,,93.82,,,,27-Jan-2027,,,
