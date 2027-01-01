@@ -852,25 +852,25 @@
 },
 {
 "d": "2027-01-01",
-"at": "11:15",
+"at": "11:25",
 "strike": 25200,
 "expiry": "2027-01-05",
 "legs": {
 "CE": {
 "sold": 131.95,
-"now": 183.95,
-"stopped": false,
-"pts": -52.0
+"now": 185.2,
+"stopped": true,
+"pts": -67.97
 },
 "PE": {
 "sold": 135.05,
-"now": 74.45,
+"now": 74.65,
 "stopped": false,
-"pts": 60.6
+"pts": 60.4
 }
 },
-"pts": 4.9,
-"rs": 319,
+"pts": -11.27,
+"rs": -733,
 "final": false
 }
 ]
