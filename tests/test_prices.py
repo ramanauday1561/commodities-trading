@@ -124,6 +124,14 @@ class Download(unittest.TestCase):
             self.assertEqual(json.load(open(p))["series"]["NIFTY 50 5m"]["source"], "yahoo")
             self.assertFalse(out["kite"])
 
+    def test_health_says_when_the_holiday_list_has_ended(self):
+        for known, want in ((True, 0), (False, 1)):
+            with self.subTest(known=known), tempfile.TemporaryDirectory() as d, \
+                    mock.patch.object(kite, "session", return_value=None), mock.patch("calendars.days_known", return_value=known):
+                prices.note("^NSEI", "5m", "kite", None)
+                out = prices.save_health(os.path.join(d, "h.json"))
+                self.assertEqual(sum("holidays" in i for i in out["issues"]), want)
+
 
 if __name__ == "__main__":
     unittest.main()

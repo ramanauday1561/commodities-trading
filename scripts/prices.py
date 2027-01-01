@@ -172,7 +172,9 @@ def save_health(path=None):
     path = path or os.environ.get("DATA_HEALTH")
     if not path or not HEALTH:
         return None
-    today = datetime.now(IST).date().isoformat()
+    from calendars import days_known
+    day = datetime.now(IST).date()
+    today = day.isoformat()
     try:
         old = json.load(open(path))
     except (OSError, ValueError):
@@ -183,6 +185,9 @@ def save_health(path=None):
     import kite
     out = {"date": today, "updated": datetime.now(IST).isoformat(timespec="minutes"), "kite": bool(kite.session()),
            "series": rows, "issues": [f"{k}: {v['issue']}" for k, v in rows.items() if v.get("issue")]}
+    if not days_known(day, "XBOM"):                         # 1 Jan 2027: the list had ended and nothing said so
+        out["issues"].insert(0, f"NSE holidays of {day.year} are missing, so a holiday counts as a trading day: "
+                                "run the VPS update (setup.sh)")
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     json.dump(out, open(path, "w"), separators=(",", ":"))
     HEALTH.clear()
