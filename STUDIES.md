@@ -508,3 +508,21 @@ only days when India VIX opens above its 250-day median +50.7 (+90.6); only days
 the gain -5.6 to +32.9); the other two do not. Checked afterwards: 3 skipped days make most of the gain (+2.5 a day
 without them), a median of 60, 125 or 500 days gives +2.2, +2.9, -1.6, and on Kite's real candles since 4 Nov it made no
 difference (+Rs22,938 vs +23,252). Not used on the server.
+
+## A limit on the app's total fall (1 Jan 2027, `star_drop_study.py`): does not pass, narrowly
+
+The server has a limit a day but none over weeks. Tested: once the running result is Rs15,000 under its best, no picks for
+60 sessions, then a fresh start. 2,464 days to 31 Dec 2026, 5 seeds, Rs120 a pick, the bid-ask gap not included:
+
+| | Worst fall | Total since 2017 |
+|---|---|---|
+| Today's settings, no limit | Rs89,663 | Rs94,688 |
+| **Rs15,000, pause 60** | **Rs44,040** | **Rs113,073** |
+| Rs15,000, pause 20 | Rs69,012 | Rs91,460 |
+| Rs15,000, pause 120 | Rs44,153 | Rs89,396 |
+| Rs10,000, pause 60 (shown only) | Rs36,488 | Rs61,064 |
+| Rs25,000, pause 60 (shown only) | Rs65,170 | Rs111,108 |
+
+The main version holds in 5 of 5 seeds, but with a 20-session pause the worst fall is 23% smaller, not the 25% the rule
+asks. Every version cut the worst fall; the higher total at 60 sessions depends on the length of the pause, so it is
+not a reason to use it. Not added to the server. Also seen: about Rs87,000 of the nine-year total came from 2024 alone.
